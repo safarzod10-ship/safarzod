@@ -1,0 +1,275 @@
+{
+ "title": "Умный или весёлый",
+ "format": "choice",
+ "hook": "УМНЫЙ ИЛИ ВЕСЁЛЫЙ? 🤔",
+ "outro": "А ТЫ ЧТО ВЫБЕРЕШЬ?",
+ "music": "happy",
+ "location": "school",
+ "time": "day",
+ "highlight": [
+  "УМНЫМ",
+  "ВЕСЁЛЫМ",
+  "СЕКУНДУ",
+  "ХОХОТАЛА",
+  "СКУЧНО",
+  "ШУТКА",
+  "БОЛЬНО",
+  "СМЕЯТЬСЯ",
+  "НЕПОБЕДИМЫ"
+ ],
+ "cast": {
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -2.6,
+    1
+   ],
+   "label": {
+    "text": "САМАЯ УМНАЯ",
+    "color": "#9fd8ff"
+   }
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    2.6,
+    1.2
+   ],
+   "label": {
+    "text": "САМЫЙ ВЕСЁЛЫЙ",
+    "color": "#ffe14a"
+   }
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    6.2,
+    0.4
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "teacher": {
+   "preset": "teacher",
+   "pos": [
+    -6.4,
+    0.2
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "book",
+   "size": [
+    1.4,
+    1.1,
+    0.12
+   ],
+   "color": "#3a7ad0",
+   "holder": "liza",
+   "from": 2,
+   "to": 4
+  }
+ ],
+ "lines": [
+  {
+   "text": "Выбор такой: стать самым умным в мире или самым весёлым.",
+   "emotion": "mystery",
+   "cam": "wide:liza,max",
+   "whoosh": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "think"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "smug"
+    }
+   }
+  },
+  {
+   "text": "Умным захотела стать Лиза. А Макс выбрал быть самым весёлым.",
+   "emotion": "calm",
+   "cam": "wide:liza,max",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "point"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Сложные задачи Лиза теперь решала за секунду!",
+   "emotion": "excited",
+   "cam": "medium:liza",
+   "chime": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Шутки Макса смешили всю школу. Даже учительница хохотала!",
+   "emotion": "excited",
+   "cam": "wide",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "point"
+    },
+    "artem": {
+     "show": true,
+     "faceTo": "max",
+     "face": "laugh",
+     "pose": "laugh"
+    },
+    "teacher": {
+     "show": true,
+     "faceTo": "max",
+     "face": "laugh",
+     "pose": "laugh"
+    },
+    "liza": {
+     "faceTo": "max",
+     "face": "neutral",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Скоро с Лизой стало скучно. Она всё знала заранее.",
+   "emotion": "sad",
+   "cam": "close:liza",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sad"
+    },
+    "artem": {
+     "pose": "idle",
+     "face": "neutral"
+    },
+    "teacher": {
+     "pose": "idle",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Больно было Максу, когда он упал. Но все решили, что это очередная шутка.",
+   "emotion": "sad",
+   "cam": "wide:max,artem",
+   "acts": {
+    "max": {
+     "pos": [
+      2.6,
+      1.6
+     ],
+     "faceTo": "cam",
+     "face": "cry",
+     "pose": "sit"
+    },
+    "artem": {
+     "faceTo": "max",
+     "face": "laugh",
+     "pose": "laugh"
+    },
+    "teacher": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "Только Лиза ему помогла. Она одна поняла, что ему правда больно.",
+   "emotion": "warm",
+   "cam": "two:liza:max",
+   "acts": {
+    "liza": {
+     "pos": [
+      0,
+      2.2
+     ],
+     "faceTo": "max",
+     "face": "sad",
+     "pose": "give"
+    },
+    "max": {
+     "pose": "idle",
+     "face": "sad",
+     "faceTo": "liza"
+    },
+    "artem": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "Слушай, сказал Макс. А давай я научу тебя смеяться?",
+   "emotion": "warm",
+   "cam": "close:max",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "shrug"
+    }
+   }
+  },
+  {
+   "text": "Лучшие друзья они теперь. Умная и весёлый, вместе непобедимы!",
+   "emotion": "warm",
+   "cam": "wide:liza,max",
+   "chime": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "laugh",
+     "pos": [
+      -2.4,
+      1.4
+     ]
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "pos": [
+      2.6,
+      1.4
+     ]
+    }
+   }
+  },
+  {
+   "text": "Умным или весёлым? Что выберешь ты? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:liza,max",
+   "acts": {
+    "liza": {
+     "pose": "wave",
+     "face": "joy"
+    },
+    "max": {
+     "pose": "wave",
+     "face": "joy"
+    }
+   }
+  }
+ ]
+}
