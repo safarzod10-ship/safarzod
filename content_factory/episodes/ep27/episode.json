@@ -1,0 +1,314 @@
+{
+ "title": "Десять будильников",
+ "format": "comedy",
+ "hook": "ОН ПРОСПАЛ? 😂",
+ "outro": "А ТЫ ПУТАЛ ДНИ?",
+ "music": "happy",
+ "location": "home",
+ "time": "night",
+ "labels": false,
+ "highlight": [
+  "КОНТРОЛЬНАЯ",
+  "ДЕСЯТЬ",
+  "ДЗЫНЬ",
+  "РЮКЗАК",
+  "ВЕТРА",
+  "ПУСТОЙ",
+  "ВОСКРЕСЕНЬЕ",
+  "ПИЖАМА",
+  "ФУРАЖКА",
+  "ГОТОВ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "look": {
+    "shirt": "#8fc4ff",
+    "pants": 9422079,
+    "stripe": 16777215
+   },
+   "pos": [
+    4,
+    -3.4
+   ],
+   "label": null
+  },
+  "guard": {
+   "preset": "guard",
+   "pos": [
+    3,
+    1
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "phone",
+   "holder": "timur",
+   "from": 0,
+   "to": 0
+  },
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.7,
+    0.3
+   ],
+   "color": "#e0303a",
+   "pos": [
+    2.6,
+    2.6,
+    -6
+   ],
+   "from": 0,
+   "to": 1,
+   "location": "home"
+  },
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.7,
+    0.3
+   ],
+   "color": "#ffd23f",
+   "pos": [
+    3.4,
+    2.6,
+    -6.6
+   ],
+   "from": 0,
+   "to": 1,
+   "location": "home"
+  },
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.7,
+    0.3
+   ],
+   "color": "#37b34a",
+   "pos": [
+    5.2,
+    2.6,
+    -6.2
+   ],
+   "from": 0,
+   "to": 1,
+   "location": "home"
+  },
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.7,
+    0.3
+   ],
+   "color": "#2f7de1",
+   "pos": [
+    5.8,
+    2.6,
+    -5.4
+   ],
+   "from": 0,
+   "to": 1,
+   "location": "home"
+  },
+  {
+   "shape": "bag",
+   "holder": "timur",
+   "from": 2,
+   "to": 7
+  }
+ ],
+ "lines": [
+  {
+   "text": "Завтра важная контрольная, подумал я. И поставил десять будильников.",
+   "emotion": "calm",
+   "cam": "medium:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "phone"
+    }
+   }
+  },
+  {
+   "text": "Ровно в семь зазвенели все десять сразу! Дзынь-дзынь-дзынь!",
+   "emotion": "excited",
+   "cam": "medium:timur",
+   "time": "day",
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Быстро схватил я рюкзак и выбежал из дома.",
+   "emotion": "excited",
+   "cam": "wide:timur",
+   "whoosh": true,
+   "acts": {
+    "timur": {
+     "moveTo": [
+      -12,
+      6
+     ],
+     "run": true,
+     "walkTime": 2.6,
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Через весь город я мчался. Быстрее ветра!",
+   "emotion": "excited",
+   "cam": "wide:timur",
+   "location": "park",
+   "acts": {
+    "timur": {
+     "pos": [
+      -16,
+      1.2
+     ],
+     "moveTo": [
+      14,
+      1.2
+     ],
+     "run": true,
+     "walkTime": 3.6,
+     "face": "laugh"
+    }
+   }
+  },
+  {
+   "text": "Школа почему-то была пустой. Ни одного человека.",
+   "emotion": "mystery",
+   "cam": "wide:timur",
+   "location": "school",
+   "acts": {
+    "timur": {
+     "pos": [
+      -3,
+      2.4
+     ],
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "shrug"
+    }
+   }
+  },
+  {
+   "text": "Сторож удивлённо посмотрел на меня.",
+   "emotion": "mystery",
+   "cam": "two:guard:timur",
+   "acts": {
+    "guard": {
+     "show": true,
+     "pos": [
+      1.6,
+      1.4
+     ],
+     "faceTo": "timur",
+     "face": "shock",
+     "pose": "idle"
+    },
+    "timur": {
+     "faceTo": "guard",
+     "face": "neutral",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Мальчик, сегодня же воскресенье!",
+   "emotion": "surprise",
+   "cam": "close:guard",
+   "pitch": -2,
+   "acts": {
+    "guard": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shrug"
+    }
+   }
+  },
+  {
+   "text": "Только тут я заметил: на мне пижама!",
+   "emotion": "surprise",
+   "cam": "medium:timur",
+   "flash": true,
+   "boom": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "facepalm"
+    }
+   }
+  },
+  {
+   "text": "Сторож смеялся так, что чуть не упал со скамейки.",
+   "emotion": "excited",
+   "cam": "two:guard:timur",
+   "acts": {
+    "guard": {
+     "faceTo": "timur",
+     "face": "laugh",
+     "pose": "laugh"
+    },
+    "timur": {
+     "faceTo": "guard",
+     "face": "smile",
+     "pose": "shrug"
+    }
+   }
+  },
+  {
+   "text": "Медленно я шёл домой. Зато к контрольной был готов как никогда!",
+   "emotion": "warm",
+   "cam": "wide:timur",
+   "location": "park",
+   "chime": true,
+   "acts": {
+    "guard": {
+     "hide": true
+    },
+    "timur": {
+     "pos": [
+      6,
+      1.2
+     ],
+     "moveTo": [
+      -2,
+      1.2
+     ],
+     "walkTime": 5,
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Путал ты когда-нибудь дни недели? Признавайся в комментариях.",
+   "emotion": "outro",
+   "cam": "medium:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}

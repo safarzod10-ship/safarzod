@@ -65,7 +65,12 @@ for i in todo:
                                nfe_step=32, cfg_strength=2.0, sway_sampling_coef=-1.0, seed=seed)
         a16 = np.interp(np.arange(0, len(wav), sr / 16000), np.arange(len(wav)), wav).astype("float32")
         heard = " ".join(s.text for s in asr.transcribe(a16, language="ru")[0]).strip()
-        score = difflib.SequenceMatcher(None, norm(line["text"]), norm(heard)).ratio()
+        # letter-level match (robust to Whisper merging/splitting words and vowel spelling) +
+        # an explicit check that the FIRST word survived (the model's typical failure)
+        want_w, heard_w = norm(line["text"]), norm(heard)
+        score = difflib.SequenceMatcher(None, "".join(want_w), "".join(heard_w)).ratio()
+        if want_w and not "".join(heard_w).startswith(want_w[0][:3]):
+            score -= 0.2
         print(f"line {i} take {attempt + 1}: {score:.2f} | {heard}", flush=True)
         if best is None or score > best[0]: best = (score, wav, sr, heard)
         if score >= 0.95: break
