@@ -122,6 +122,10 @@ for (let i = 0; i < 9; i++) {
   box(9, 2.5, 4, m, 0, 0, 0, cg, false); box(5, 2, 3.5, m, 1.5, 1.8, 0, cg, false);
 }
 
+// night sky: stars + meteors
+const starGeo = new THREE.BufferGeometry(); { const a = []; for (let i = 0; i < 500; i++) { const th = rnd() * Math.PI * 2, ph = 0.08 + rnd() * 1.3; a.push(Math.cos(th) * Math.cos(ph) * 160, Math.sin(ph) * 160, Math.sin(th) * Math.cos(ph) * 160); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); }
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })); scene.add(stars);
+const meteors = []; for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 9), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false })); scene.add(m); meteors.push(m); }
 const LOC = {};
 const homeWin = mat(0xbfe6ff, { emissive: 0x8fcfff, emissiveIntensity: 0.5 });
 // --- school yard ---
@@ -556,6 +560,12 @@ window.renderAt = function (t) {
   if (E.outro && t > last.end + 0.2) { cap.innerHTML = `<span class="hl">${E.outro}</span>`; cap.style.transform = `scale(${1 + 0.06 * Math.sin(t * 6)})`; }
   hook.innerHTML = s === 0 && E.hook ? `<span class="bg">${E.hook}</span>` : '';
   hook.style.transform = `scale(${1 + 0.04 * Math.sin(t * 5)})`;
+  stars.visible = shotTime(s) === 'night' && shotLoc(s) !== 'home';
+  meteors.forEach((m, i) => {
+    const ph = (t * 0.55 + i * 0.37) % 1; m.visible = !!shot.meteors && ph < 0.45;
+    const cx = camera.position.x - 40 + i * 16, cz = camera.position.z - 70;
+    m.position.set(cx + ph * 40, 55 - ph * 30, cz); m.rotation.set(0, Math.PI / 2, -0.6);
+  });
   flash.style.opacity = shot.flash ? Math.max(0, 0.85 - (t - t0) * 3) : 0;
   renderer.domElement.style.filter = shot.tint === 'freeze' ? 'grayscale(0.65) sepia(0.25) hue-rotate(170deg) brightness(1.05)' : shot.tint === 'sepia' ? 'sepia(0.6)' : '';
   renderer.render(scene, camera);

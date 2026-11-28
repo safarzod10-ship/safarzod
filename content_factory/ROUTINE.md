@@ -63,7 +63,8 @@ Record the format in episodes.log as the 2nd field: `epNN | format | title | hoo
   ({text, heart, color} or null), look overrides ({shirt:"#hex", ...}).
 - props: {shape: wallet|phone|box|bag|book|ball|letter|cake|gift|money, pos [x,y,z] or holder: id, from, to (shot indices, 0-based), size, color}.
 - lines[i]: text, emotion, cam, acts, optional location/time (persist), flash, chime, whoosh, boom, shake, pitch, speed, gap,
-  tint ("freeze" = cold stopped-time look, "sepia" = memory/flashback; per line).
+  tint ("freeze" = cold stopped-time look, "sepia" = memory/flashback; per line), meteors (true = shooting stars).
+  Stars appear automatically at night outdoors.
 - cam: wide | wide:id1,id2 | orbit | top | close:id | medium:id | low:id | two:a:b | over:a:b
 - acts.<id>: pos, moveTo [x,z] (walks), run, delay, walkTime, show, hide, faceTo (id | "cam" | [x,z]),
   pose (idle walk run carry laugh point sad cry shock angry cheer wave think hug give phone sit facepalm shrug fly),

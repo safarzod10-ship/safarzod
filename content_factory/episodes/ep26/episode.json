@@ -1,0 +1,292 @@
+{
+ "title": "Стук в окно",
+ "format": "mystery-night",
+ "hook": "КТО СТУЧИТ В ОКНО? 😨",
+ "outro": "А ТЫ ВИДЕЛ ЗВЕЗДОПАД?",
+ "music": "mystery",
+ "location": "home",
+ "time": "night",
+ "labels": false,
+ "highlight": [
+  "ПОСТУЧАЛ",
+  "ЕСТЬ",
+  "КОРОТКИЙ",
+  "ДЛИННЫЙ",
+  "МОРЗЕ",
+  "СРОЧНО",
+  "ФОНАРИКОМ",
+  "ЗВЕЗДОПАД",
+  "ДРУЖИЛИ",
+  "ЛУЧШАЯ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    4.6,
+    -10.6
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -1.6,
+    -9.4
+   ],
+   "label": null
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    6,
+    1.6
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.5,
+    0.9
+   ],
+   "color": "#fff3a0",
+   "holder": "artem",
+   "from": 5,
+   "to": 7
+  }
+ ],
+ "lines": [
+  {
+   "text": "Ночью кто-то постучал в моё окно. Тук. Тук-тук.",
+   "emotion": "mystery",
+   "cam": "wide:timur,liza",
+   "boom": true,
+   "acts": {
+    "timur": {
+     "faceTo": [
+      8,
+      -16
+     ],
+     "face": "shock",
+     "pose": "shock"
+    },
+    "liza": {
+     "faceTo": [
+      8,
+      -16
+     ],
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Мигом Лиза проснулась: там кто-то есть!",
+   "emotion": "excited",
+   "cam": "close:liza",
+   "shake": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Яркий свет мигал за окном: короткий, короткий, длинный.",
+   "emotion": "mystery",
+   "cam": "medium:timur",
+   "flash": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "think"
+    }
+   }
+  },
+  {
+   "text": "Азбука Морзе! Мы с Артёмом учили её на прошлой неделе.",
+   "emotion": "surprise",
+   "cam": "close:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "point"
+    }
+   }
+  },
+  {
+   "text": "Значило это: выходи, это срочно!",
+   "emotion": "excited",
+   "cam": "two:timur:liza",
+   "acts": {
+    "timur": {
+     "faceTo": "liza",
+     "face": "smile",
+     "pose": "idle"
+    },
+    "liza": {
+     "faceTo": "timur",
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Тихо-тихо мы вышли во двор. Там стоял Артём с фонариком.",
+   "emotion": "mystery",
+   "cam": "wide:timur,liza,artem",
+   "location": "park",
+   "time": "night",
+   "acts": {
+    "timur": {
+     "pos": [
+      -6,
+      3
+     ],
+     "moveTo": [
+      -1.6,
+      1.8
+     ],
+     "walkTime": 3,
+     "face": "neutral"
+    },
+    "liza": {
+     "pos": [
+      -8.6,
+      3.4
+     ],
+     "moveTo": [
+      -4.4,
+      2.2
+     ],
+     "walkTime": 3,
+     "face": "neutral"
+    },
+    "artem": {
+     "show": true,
+     "pos": [
+      3,
+      1.2
+     ],
+     "faceTo": "timur",
+     "face": "smile",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Вверх посмотрите, прошептал он. Сегодня звездопад!",
+   "emotion": "excited",
+   "cam": "close:artem",
+   "acts": {
+    "artem": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "point"
+    }
+   }
+  },
+  {
+   "text": "Звёзды падали одна за другой. Десять, двадцать, сто!",
+   "emotion": "surprise",
+   "cam": "low:artem",
+   "meteors": true,
+   "chime": true,
+   "acts": {
+    "artem": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "timur": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Каждый загадал желание. А Лиза загадала, чтобы мы всегда дружили.",
+   "emotion": "warm",
+   "cam": "wide",
+   "meteors": true,
+   "acts": {
+    "timur": {
+     "pos": [
+      -2,
+      -3
+     ],
+     "faceTo": [
+      -2,
+      10
+     ],
+     "pose": "sit",
+     "face": "smile"
+    },
+    "liza": {
+     "pos": [
+      0,
+      -3
+     ],
+     "faceTo": [
+      0,
+      10
+     ],
+     "pose": "sit",
+     "face": "joy"
+    },
+    "artem": {
+     "pos": [
+      2,
+      -3
+     ],
+     "faceTo": [
+      2,
+      10
+     ],
+     "pose": "sit",
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Лучшая ночь в моей жизни, сказала она.",
+   "emotion": "warm",
+   "cam": "close:liza",
+   "meteors": true,
+   "acts": {
+    "liza": {
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Видел ты когда-нибудь звездопад? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "meteors": true,
+   "acts": {
+    "timur": {
+     "pose": "wave",
+     "face": "joy"
+    },
+    "artem": {
+     "pose": "wave",
+     "face": "joy"
+    }
+   }
+  }
+ ]
+}
