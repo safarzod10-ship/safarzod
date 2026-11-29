@@ -1,0 +1,339 @@
+{
+ "title": "Вечный день",
+ "format": "what-if",
+ "hook": "НОЧЬ НЕ НАСТУПИЛА 😱",
+ "outro": "А ТЫ ХОТЕЛ БЫ ВЕЧНЫЙ ДЕНЬ?",
+ "music": "mystery",
+ "location": "park",
+ "time": "day",
+ "labels": false,
+ "highlight": [
+  "НОЧЬ",
+  "ГУЛЯЙ",
+  "ДВЕНАДЦАТЬ",
+  "УСНУТЬ",
+  "СОННЫЕ",
+  "УРОКЕ",
+  "ЗВЁЗДЫ",
+  "СНЫ",
+  "КРАСИВОЙ",
+  "МЕЧТАТЬ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    -1.6,
+    1.4
+   ],
+   "label": null
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    1.8,
+    1.6
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    5,
+    1.2
+   ],
+   "label": null
+  },
+  "teacher": {
+   "preset": "teacher",
+   "pos": [
+    0,
+    -2
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    3,
+    2.6
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "ball",
+   "pos": [
+    0.4,
+    0.4,
+    2.8
+   ],
+   "from": 2,
+   "to": 2,
+   "location": "park"
+  }
+ ],
+ "lines": [
+  {
+   "text": "Представь: солнце перестало садиться. Ночь больше не наступает.",
+   "emotion": "mystery",
+   "cam": "wide",
+   "whoosh": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "think"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "neutral"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Сначала все обрадовались: гуляй сколько хочешь!",
+   "emotion": "excited",
+   "cam": "wide",
+   "chime": true,
+   "acts": {
+    "timur": {
+     "pose": "cheer",
+     "face": "joy"
+    },
+    "artem": {
+     "pose": "cheer",
+     "face": "joy"
+    },
+    "liza": {
+     "pose": "cheer",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Футбол мы гоняли двенадцать часов подряд.",
+   "emotion": "excited",
+   "cam": "wide:timur,artem",
+   "acts": {
+    "timur": {
+     "moveTo": [
+      4,
+      3.4
+     ],
+     "run": true,
+     "face": "laugh",
+     "pose": "idle"
+    },
+    "artem": {
+     "moveTo": [
+      -3,
+      3
+     ],
+     "run": true,
+     "delay": 0.4,
+     "face": "laugh",
+     "pose": "idle"
+    },
+    "liza": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "Потом стало трудно уснуть. Светло и днём, и в полночь.",
+   "emotion": "sad",
+   "cam": "medium:artem",
+   "acts": {
+    "artem": {
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "facepalm"
+    }
+   }
+  },
+  {
+   "text": "Целую неделю никто толком не спал. Все ходили сонные и злые.",
+   "emotion": "sad",
+   "cam": "wide",
+   "acts": {
+    "timur": {
+     "pos": [
+      -1.6,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "sad"
+    },
+    "artem": {
+     "pos": [
+      1.8,
+      1.6
+     ],
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sad"
+    },
+    "liza": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Даже учительница уснула прямо на уроке.",
+   "emotion": "excited",
+   "cam": "medium:teacher",
+   "location": "school",
+   "acts": {
+    "teacher": {
+     "show": true,
+     "pos": [
+      0,
+      0
+     ],
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sad"
+    },
+    "timur": {
+     "hide": true
+    },
+    "artem": {
+     "hide": true
+    },
+    "liza": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "Малыши плакали: где же звёзды? Где сны?",
+   "emotion": "sad",
+   "cam": "close:kid",
+   "location": "park",
+   "acts": {
+    "teacher": {
+     "hide": true
+    },
+    "kid": {
+     "show": true,
+     "pos": [
+      0,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "cry",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Вдруг солнце наконец село. Наступила ночь.",
+   "emotion": "surprise",
+   "cam": "wide:kid",
+   "time": "night",
+   "flash": true,
+   "chime": true,
+   "acts": {
+    "kid": {
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Каждый вышел на улицу смотреть на звёзды. Никогда ещё ночь не была такой красивой.",
+   "emotion": "warm",
+   "cam": "wide",
+   "meteors": true,
+   "acts": {
+    "kid": {
+     "pos": [
+      0,
+      -3
+     ],
+     "faceTo": [
+      0,
+      10
+     ],
+     "pose": "sit",
+     "face": "joy"
+    },
+    "timur": {
+     "show": true,
+     "pos": [
+      -2.4,
+      -3
+     ],
+     "faceTo": [
+      -2.4,
+      10
+     ],
+     "pose": "sit",
+     "face": "joy"
+    },
+    "artem": {
+     "show": true,
+     "pos": [
+      2.4,
+      -3
+     ],
+     "faceTo": [
+      2.4,
+      10
+     ],
+     "pose": "sit",
+     "face": "joy"
+    },
+    "liza": {
+     "show": true,
+     "pos": [
+      4.8,
+      -3
+     ],
+     "faceTo": [
+      4.8,
+      10
+     ],
+     "pose": "sit",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Понял я: ночь нужна. Чтобы отдыхать, мечтать и видеть звёзды.",
+   "emotion": "calm",
+   "cam": "medium:timur",
+   "meteors": true,
+   "acts": {
+    "timur": {
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Хотел бы ты, чтобы ночь не наступала? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "meteors": true,
+   "acts": {
+    "timur": {
+     "pose": "wave"
+    },
+    "artem": {
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}
