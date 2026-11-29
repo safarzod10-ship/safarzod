@@ -1,0 +1,44 @@
+{
+ "title": "Число у мамы",
+ "format": "series",
+ "hook": "У МАМЫ САМОЕ БОЛЬШОЕ ЧИСЛО 😮",
+ "outro": "А ТЫ ПОМОГ МАМЕ?",
+ "music": "warm",
+ "location": "home",
+ "time": "day",
+ "highlight": ["МАМОЙ", "УЛЫБНУЛАСЬ", "ЗАВТРАК", "СУМКИ", "УРОКИ", "УСТАВШАЯ", "ПЛЕДОМ", "ТЫСЯЧУ", "ОБНЯЛА", "ЗАБОТИТЬСЯ"],
+ "cast": {
+  "mom":    {"preset": "mom", "pos": [1.6, -3], "label": {"text": "99 999 999", "heart": true, "color": "#ffe14a"}},
+  "timur":  {"preset": "timur", "pos": [5.6, -1.8], "label": {"text": "5 100", "heart": true, "color": "#7dff8a"}},
+  "granny": {"preset": "granny", "pos": [3, 1.2], "hidden": true, "label": {"text": "9 800", "heart": true, "color": "#7dff8a"}}
+ },
+ "props": [
+  {"shape": "cake", "size": [1.2, 0.5, 1.2], "color": "#f0c070", "pos": [4, 2.6, -6], "from": 2, "to": 2, "location": "home"},
+  {"shape": "book", "size": [1.4, 1.1, 0.12], "color": "#3a7ad0", "holder": "mom", "from": 4, "to": 4},
+  {"shape": "box", "size": [3.2, 0.25, 2.2], "color": "#8fc4ff", "pos": [-8, 2.3, -11], "from": 6, "to": 7, "location": "home"}
+ ],
+ "lines": [
+  {"text": "Самое большое число я увидел не в школе. А дома, над мамой.", "emotion": "mystery", "cam": "medium:mom", "chime": true,
+   "acts": {"mom": {"faceTo": "cam", "face": "smile", "pose": "idle"}, "timur": {"faceTo": "mom", "face": "shock"}}},
+  {"text": "Мама, почему у тебя так много? Она только улыбнулась.", "emotion": "calm", "cam": "two:timur:mom",
+   "acts": {"timur": {"faceTo": "mom", "face": "think", "pose": "point"}, "mom": {"faceTo": "timur", "face": "smile", "pose": "shrug"}}},
+  {"text": "Утром она готовила завтрак на всю семью.", "emotion": "calm", "cam": "wide:mom",
+   "acts": {"mom": {"pos": [4, -3.6], "faceTo": [4, -6], "face": "smile", "pose": "give"}, "timur": {"hide": true}}},
+  {"text": "Днём помогла соседке донести сумки.", "emotion": "warm", "cam": "two:mom:granny", "location": "park",
+   "acts": {"mom": {"pos": [0, 1.4], "faceTo": "granny", "face": "smile", "pose": "carry"}, "granny": {"show": true, "faceTo": "mom", "face": "joy"}}},
+  {"text": "Вечером проверила мои уроки и постирала форму.", "emotion": "calm", "cam": "two:mom:timur", "location": "home", "time": "evening",
+   "acts": {"granny": {"hide": true}, "mom": {"pos": [1.6, -3], "faceTo": "timur", "face": "smile", "pose": "give"}, "timur": {"show": true, "pos": [5, -2.4], "faceTo": "mom", "face": "smile", "pose": "idle"}}},
+  {"text": "Поздно ночью она уснула прямо на диване. Очень уставшая.", "emotion": "sad", "cam": "wide:mom", "time": "night",
+   "acts": {"mom": {"pos": [-8, -10.9], "faceTo": [-8, 10], "face": "sad", "pose": "sit"}, "timur": {"hide": true}}},
+  {"text": "Тихо-тихо я укрыл её пледом и помыл всю посуду.", "emotion": "warm", "cam": "medium:timur",
+   "acts": {"timur": {"show": true, "pos": [4, -3.4], "faceTo": [4, -6], "face": "smile", "pose": "give"}}},
+  {"text": "Тысячу сразу прибавило моё число!", "emotion": "surprise", "cam": "low:timur", "flash": true, "chime": true,
+   "acts": {"timur": {"faceTo": "cam", "face": "joy", "pose": "cheer", "label": {"from": 5100, "to": 6100, "heart": true, "color": "#7dff8a", "dur": 1.6, "delay": 0.3}}}},
+  {"text": "Утром мама увидела чистую кухню и крепко меня обняла.", "emotion": "warm", "cam": "two:mom:timur", "time": "day",
+   "acts": {"mom": {"pos": [1.4, -2.6], "faceTo": "timur", "face": "joy", "pose": "hug"}, "timur": {"pos": [4.2, -2.4], "faceTo": "mom", "face": "joy", "pose": "hug"}}},
+  {"text": "Понял я: самые добрые люди часто те, о ком мы забываем заботиться.", "emotion": "calm", "cam": "close:timur",
+   "acts": {"timur": {"faceTo": "cam", "face": "smile", "pose": "idle"}}},
+  {"text": "Маме ты сегодня помог? Напиши в комментариях.", "emotion": "outro", "cam": "wide:mom,timur",
+   "acts": {"mom": {"faceTo": "cam", "face": "joy", "pose": "wave"}, "timur": {"faceTo": "cam", "face": "joy", "pose": "cheer"}}}
+ ]
+}
