@@ -6,7 +6,7 @@
  *  - every mutating request carries an op id (idempotency).
  */
 import { GOODS, RESOURCES, type Good, type Res } from '../src/game/config.ts';
-import { advance, type RegionMask } from '../src/game/rules.ts';
+import { advance, migrateCity, type RegionMask } from '../src/game/rules.ts';
 import type { CityState, Stock } from '../src/game/types.ts';
 import type { TgUser } from './auth.ts';
 import { displayName } from './auth.ts';
@@ -36,9 +36,7 @@ export interface CityRow {
   coins: number;
   wood: number;
   stone: number;
-  iron: number;
-  food: number;
-  goods: number;
+  /** columns of the first roster (iron, food, goods) stay in the table at 0 */
   data: string;
   ver: number;
   last_seen: number;
@@ -105,7 +103,16 @@ export async function loadCityRow(env: Env, userId: number): Promise<CityRow | n
 export async function loadCity(env: Env, userId: number): Promise<Loaded | null> {
   const row = await loadCityRow(env, userId);
   if (!row) return null;
-  return { row, city: rowToCity(row), mask: await regionMask(env, row.region_id) };
+  const city = rowToCity(row);
+  const mask = await regionMask(env, row.region_id);
+  if (city.v < 2) {
+    // the first roster: iron, food and goods lived in their own columns
+    const old = row as unknown as Record<string, number>;
+    const res = city.res as unknown as Record<string, number>;
+    for (const k of ['iron', 'food', 'goods']) res[k] = old[k] ?? 0;
+    migrateCity(city, mask);
+  }
+  return { row, city, mask };
 }
 
 /** Delta that lands exactly on `next` (exact zero when spending everything). */
@@ -132,9 +139,9 @@ export function cityUpdate(env: Env, row: CityRow, c: CityState, now: number): D
   const out = [
     versionGuard(env, row.region_id, row.ver),
     env.DB.prepare(
-      `UPDATE cities SET coins = coins + ?1, wood = wood + ?2, stone = stone + ?3, iron = iron + ?4, food = food + ?5, goods = goods + ?6,
-         data = ?7, name = ?8, th = ?9, pop = ?10, status = 'active', last_seen = ?11, ver = ver + 1
-       WHERE region_id = ?12`,
+      `UPDATE cities SET coins = coins + ?1, wood = wood + ?2, stone = stone + ?3, iron = 0, food = 0, goods = 0,
+         data = ?4, name = ?5, th = ?6, pop = ?7, status = 'active', last_seen = ?8, ver = ver + 1
+       WHERE region_id = ?9`,
     ).bind(...d, cityData(c), c.name, c.th, Math.floor(c.pop), now, row.region_id),
   ];
   const dc = c.crystals - row.crystals;

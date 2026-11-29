@@ -10,7 +10,7 @@ const DAY = 86_400_000;
 /** Days without a visit after which a city is abandoned. */
 export function inactiveDays(th: number, actions: number): number {
   if (actions === 0) return INACTIVITY.untouchedDays;
-  return INACTIVITY.daysByTh[Math.max(1, Math.min(6, th)) - 1];
+  return INACTIVITY.daysByTh[Math.max(1, Math.min(10, th)) - 1];
 }
 
 export async function markAbandoned(env: Env, now: number): Promise<number> {

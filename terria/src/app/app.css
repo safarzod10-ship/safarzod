@@ -177,6 +177,10 @@
 .t-val small.down {
   color: var(--brick);
 }
+.t-val small.full {
+  color: var(--gold);
+  font-weight: 650;
+}
 .t-stock {
   align-self: flex-start;
   display: flex;

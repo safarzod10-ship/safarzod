@@ -1,5 +1,5 @@
 /** «Город»: population, happiness, income, the town hall and its next level. */
-import { TOWNHALL } from '../../game/config.ts';
+import { RES_LABEL, RESOURCES, TOWNHALL } from '../../game/config.ts';
 import {
   builderCount,
   busyBuilders,
@@ -7,6 +7,7 @@ import {
   cityLevelLabel,
   cityStats,
   ERRORS,
+  overCap,
   townhallCost,
   townhallRequirements,
 } from '../../game/rules.ts';
@@ -43,16 +44,15 @@ export function cityScreen(g: Game): Screen {
     };
     cell('Жители', int(c.pop), `мест ${int(s.housing)}`);
     cell('Настроение', `${Math.round(s.happiness)}%`, s.happiness >= 70 ? 'город доволен' : s.happiness >= 45 ? 'терпимо' : 'жители недовольны');
-    cell('Работают', int(s.workers), `мест ${int(s.jobs)} · ${Math.round(s.efficiency * 100)}%`);
+    cell('Образование', `${Math.round(s.educated * 100)}%`, `налоги +${Math.round(s.educated * 25)}%`);
     cell('Строители', `${busyBuilders(c, now)} из ${builderCount(c)}`, 'заняты');
 
-    h('div', 't-h', body, 'Казна в час');
+    h('div', 't-h', body, 'Монеты в час');
     const ul = h('ul', 't-rows', body);
-    row(ul, 'Ратуша', 'базовое финансирование', perHour(s.income.townhall));
-    row(ul, 'Налоги', `${int(s.workers)} работающих`, perHour(s.income.taxes));
-    row(ul, 'Рынки кварталов', 'покупки жителей', perHour(s.income.shops));
-    row(ul, 'Содержание зданий', undefined, perHour(-s.income.upkeep));
-    const net = row(ul, 'Итого', 'пока вас нет, город копит до 12 часов', perHour(s.income.net));
+    row(ul, 'Налоги', `${int(c.pop)} жителей`, perHour(s.income.taxes));
+    row(ul, 'Шахты', 'золото из штолен', perHour(s.income.mines));
+    row(ul, 'Ратуша', 'казённое жалованье', perHour(s.income.townhall));
+    const net = row(ul, 'Итого', 'пока вас нет, деревня копит до 12 часов', perHour(s.income.net));
     net.style.fontWeight = '650';
 
     // town hall
@@ -60,9 +60,9 @@ export function cityScreen(g: Game): Screen {
     if (c.thUntil > now) {
       h('p', 't-callout', body, `Ратуша растёт до уровня ${c.th + 1}. Осталось ${duration(c.thUntil - now)}.`);
     } else if (c.th >= TOWNHALL.maxLevel) {
-      h('p', 't-callout', body, 'Мегаполис. Выше только звёзды.');
+      h('p', 't-callout', body, 'Столица края. Выше только звёзды.');
     } else {
-      h('p', 't-note', body, `Уровень ${c.th + 1} откроет новые здания и улучшения до уровня ${Math.min(5, c.th + 1)}.`);
+      h('p', 't-note', body, `Уровень ${c.th + 1} откроет новые здания и следующие уровни построек.`);
       const reqs = townhallRequirements(c, m);
       for (const r of reqs) {
         const d = h('div', `t-req ${r.ok ? 'ok' : 'no'}`, body);
@@ -71,6 +71,9 @@ export function cityScreen(g: Game): Screen {
       }
       const cost = townhallCost(c.th);
       costLine(body, cost, c);
+      const big = Object.keys(overCap(cost, s.cap));
+      if (big.length)
+        h('p', 't-note', body, big.includes('coins') ? 'Столько монет не помещается: улучшите казну.' : 'Столько дерева и камня не помещается: улучшите склад.');
       const hrs = TOWNHALL.hours[c.th - 1];
       const ok = reqs.every((r) => r.ok) && canAfford(c, cost) && busyBuilders(c, now) < builderCount(c);
       const b = btn(body, 't-btn wide', `${UI_SVG.up}Улучшить ратушу · ${duration(hrs * HOUR)}`, () => {
@@ -85,19 +88,11 @@ export function cityScreen(g: Game): Screen {
       b.disabled = !ok;
     }
 
-    h('div', 't-h', body, 'Производство в час');
+    h('div', 't-h', body, 'Хранилища');
     const prod = h('ul', 't-rows', body);
-    const names: [keyof typeof s.prod, string][] = [
-      ['food', 'Продукты'],
-      ['wood', 'Древесина'],
-      ['stone', 'Камень'],
-      ['iron', 'Железо'],
-      ['goods', 'Товары'],
-    ];
-    for (const [r, label] of names) {
-      const net2 = s.prod[r] - s.use[r];
-      if (!s.prod[r] && !s.use[r]) continue;
-      row(prod, label, `склад ${num(c.res[r])} из ${num(s.storage)}`, perHour(net2), s.use[r] ? `расход ${dec1(s.use[r])}` : undefined);
+    for (const r of RESOURCES) {
+      const where = r === 'coins' ? 'казна' : 'склад';
+      row(prod, RES_LABEL[r], `${where}: ${num(c.res[r])} из ${num(s.cap[r])}${c.res[r] >= s.cap[r] ? ' · полно' : ''}`, perHour(s.prod[r]));
     }
   };
 

@@ -4,7 +4,7 @@
  */
 import { GOODS, MARKET, type Good } from '../src/game/config.ts';
 import { driftRef, driftSystem, partialTotal, quote, round2, systemQuota } from '../src/game/market.ts';
-import { advance } from '../src/game/rules.ts';
+import { advance, exchangeOrders } from '../src/game/rules.ts';
 import type { CityResponse, MarketResponse, Order, PriceQuote, Trade } from '../src/game/types.ts';
 import type { TgUser } from './auth.ts';
 import { guardTrue, isGood, loadCity, mutateCity } from './db.ts';
@@ -149,12 +149,13 @@ export async function createOrder(env: Env, req: Request, tg: TgUser, now: numbe
   const total = round2(num(body.total, 1, 1_000_000_000));
   let regionId = -1;
   const r = await mutateCity(env, tg.id, now, body.op as string, async (city, ctx) => {
-    if (city.th < MARKET.exchangeTh) throw new ApiFail(403, 'exchange_locked');
+    const maxOrders = exchangeOrders(city);
+    if (maxOrders < 1) throw new ApiFail(403, 'exchange_locked');
     regionId = ctx.row.region_id;
     const open = await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE region_id = ?1 AND status = 'open'")
       .bind(regionId)
       .first<{ n: number }>();
-    if ((open?.n ?? 0) >= MARKET.maxOrdersPerCity) throw new ApiFail(409, 'too_many_orders');
+    if ((open?.n ?? 0) >= maxOrders) throw new ApiFail(409, 'too_many_orders');
     if (side === 'buy') {
       if (city.res.coins + 1e-9 < total) throw new ApiFail(409, 'no_money');
       city.res.coins -= total;
@@ -197,10 +198,10 @@ export async function fillOrder(env: Env, req: Request, tg: TgUser, now: number,
     now,
     body.op as string,
     async (city, ctx) => {
-      if (city.th < MARKET.exchangeTh) throw new ApiFail(403, 'exchange_locked');
+      if (exchangeOrders(city) < 1) throw new ApiFail(403, 'exchange_locked');
       // read the order inside the retry loop: a conflict re-reads it
       const o = await getOrder(env, id);
-      if (o.status !== 'open' || o.expires_at <= now) throw new ApiFail(409, 'expired');
+      if (o.status !== 'open' || o.expires_at <= now || !isGood(o.res)) throw new ApiFail(409, 'expired');
       if (o.region_id === ctx.row.region_id) throw new ApiFail(409, 'own_order');
       const k = Math.min(wanted, o.remaining);
       const paid = k === o.remaining ? o.escrow : Math.min(o.escrow, partialTotal(o.total, o.qty, k));
@@ -268,13 +269,23 @@ export async function cancelOrder(env: Env, req: Request, tg: TgUser, now: numbe
   return { city: r.city, serverTime: now };
 }
 
+/** Coins per unit for sell orders of resources that no longer exist (0.75 of their last reference price). */
+const LEGACY_REFUND: Record<string, number> = { iron: 1.875, food: 0.5625, goods: 5.25 };
+
 /** Cron: close expired orders and give the escrow back. */
 export async function expireOrders(env: Env, now: number): Promise<number> {
   const rows = await env.DB.prepare("SELECT * FROM orders WHERE status = 'open' AND expires_at <= ?1 LIMIT 200").bind(now).all<OrderRow>();
   const stmts: D1PreparedStatement[] = [];
   for (const o of rows.results) {
-    if (!isGood(o.res)) continue;
-    if (o.side === 'buy') {
+    if (!isGood(o.res) && o.side === 'sell') {
+      // an order of the first roster (iron, food, goods): those resources are gone, pay the goods back in coins
+      const unit = LEGACY_REFUND[o.res as string] ?? 0;
+      stmts.push(
+        env.DB.prepare(
+          "UPDATE cities SET coins = coins + ?3 * COALESCE((SELECT remaining FROM orders WHERE id = ?1 AND status = 'open'), 0) WHERE region_id = ?2",
+        ).bind(o.id, o.region_id, unit),
+      );
+    } else if (o.side === 'buy') {
       stmts.push(
         env.DB.prepare(
           "UPDATE cities SET coins = coins + COALESCE((SELECT escrow FROM orders WHERE id = ?1 AND status = 'open'), 0) WHERE region_id = ?2",

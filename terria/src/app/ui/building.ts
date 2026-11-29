@@ -1,6 +1,6 @@
 /** The sheet of one building: what it does, its level, the upgrade, demolition. */
-import { BUILDINGS, LEVEL_JOBS, LEVEL_OUT, type BuildingDef } from '../../game/config.ts';
-import { buildHours, buildingCost, builderCount, busyBuilders, canAfford, ERRORS, maxBuildingLevel, woodedShare } from '../../game/rules.ts';
+import { BUILDINGS, CAP_LEVEL, LEVEL_OUT, RES_LABEL, RESOURCES, type BuildingDef, type BuildingType } from '../../game/config.ts';
+import { buildHours, buildingCost, builderCount, busyBuilders, canAfford, cityStats, ERRORS, maxLevelAt, overCap } from '../../game/rules.ts';
 import type { Building } from '../../game/types.ts';
 import { thumbnail } from '../city/atlas.ts';
 import type { Game } from '../context.ts';
@@ -11,22 +11,27 @@ import { costLine, levelPips } from './bits.ts';
 import type { Screen } from './shell.ts';
 
 const HOUR = 3_600_000;
-const OUT_NAME: Record<string, string> = { food: 'Продукты', wood: 'Древесина', stone: 'Камень', iron: 'Железо', goods: 'Товары' };
-
-function effects(d: BuildingDef, lvl: number, forest: number): [string, string][] {
+function effects(d: BuildingDef, lvl: number): [string, string][] {
   if (lvl < 1) return [];
   const k = LEVEL_OUT[lvl - 1];
   const out: [string, string][] = [];
   if (d.housing) out.push(['Жители', num(d.housing * k)]);
-  if (d.out) for (const [r, v] of Object.entries(d.out)) out.push([`${OUT_NAME[r]}, в час`, dec1((v ?? 0) * k * forest)]);
-  if (d.inp) for (const [r, v] of Object.entries(d.inp)) out.push([`Расход: ${OUT_NAME[r].toLowerCase()}`, dec1((v ?? 0) * k)]);
-  if (d.jobs) out.push(['Рабочие места', num(d.jobs * LEVEL_JOBS[lvl - 1])]);
-  if (d.shop) out.push(['Доход, до', `${num(d.shop * k)}/ч`]);
-  if (d.storage) out.push(['Склад', `+${num(d.storage * k)}`]);
+  if (d.out) for (const r of RESOURCES) if (d.out[r]) out.push([`${RES_LABEL[r]}, в час`, dec1(d.out[r]! * k)]);
+  if (d.cap) {
+    if (d.cap.coins) out.push(['Хранит монет', num(d.cap.coins * CAP_LEVEL[lvl - 1])]);
+    if (d.cap.wood) out.push(['Хранит дерева и камня', num(d.cap.wood * CAP_LEVEL[lvl - 1])]);
+  }
   if (d.care) out.push(['Лечит жителей', num(d.care * k)]);
+  if (d.edu) out.push(['Учит жителей', num(d.edu * k)]);
+  if (d.orders) out.push(['Заявок на бирже', num(d.orders * lvl)]);
   if (d.joy) out.push(['Настроение', `+${d.joy}`]);
-  if (d.upkeep) out.push(['Содержание', `${dec1(d.upkeep * k)}/ч`]);
   return out;
+}
+
+/** The first town hall level that lets `t` reach `lvl`. */
+function thFor(t: BuildingType, lvl: number): number {
+  for (let th = 1; th <= 10; th++) if (maxLevelAt(t, th) >= lvl) return th;
+  return 10;
 }
 
 export function buildingScreen(g: Game, id: number): Screen {
@@ -46,14 +51,12 @@ export function buildingScreen(g: Game, id: number): Screen {
       return;
     }
     const d = BUILDINGS[b.t];
-    const forest = d.forestBonus && g.store.mask && woodedShare(b, g.store.mask) >= 0.5 ? d.forestBonus : 1;
     g.shell.setSheetTitle(d.name, b.lvl === 0 ? 'Строится' : `Уровень ${b.lvl} из ${d.maxLevel}`);
 
     const head = h('div', 't-bhead', body);
     head.appendChild(thumbnail(b.t, Math.max(1, b.lvl), 86));
     const info = h('div', '', head);
     h('p', 't-note', info, d.description);
-    if (forest > 1) h('p', 't-note', info, 'Стоит в лесу: добыча ×1,6.');
     if (d.maxLevel > 1) levelPips(info, b.lvl, d.maxLevel, b.until > 0);
 
     const now = g.store.now();
@@ -67,8 +70,8 @@ export function buildingScreen(g: Game, id: number): Screen {
       timerText.textContent = `Осталось ${duration(b.until - now)}`;
     }
 
-    const eff = effects(d, Math.max(1, b.lvl), forest);
-    const next = b.lvl < d.maxLevel ? effects(d, b.lvl + 1, forest) : [];
+    const eff = effects(d, Math.max(1, b.lvl));
+    const next = b.lvl < d.maxLevel ? effects(d, b.lvl + 1) : [];
     if (eff.length) {
       const grid = h('div', 't-stats', body);
       for (let i = 0; i < eff.length; i++) {
@@ -90,8 +93,9 @@ export function buildingScreen(g: Game, id: number): Screen {
         const cost = buildingCost(b.t, nextLvl);
         h('div', 't-h', body, `Улучшение до уровня ${nextLvl} · ${duration(buildHours(b.t, nextLvl) * HOUR)}`);
         costLine(body, cost, c);
-        const capped = b.lvl >= maxBuildingLevel(c);
+        const capped = b.lvl >= maxLevelAt(b.t, c.th);
         const noBuilder = busyBuilders(c, now) >= builderCount(c);
+        const tooBig = Object.keys(overCap(cost, cityStats(c, g.store.mask).cap));
         const ok = !capped && !noBuilder && canAfford(c, cost);
         const row = h('div', 't-btnrow', body);
         const up = btn(row, 't-btn', `${UI_SVG.up}Улучшить`, () => {
@@ -103,7 +107,9 @@ export function buildingScreen(g: Game, id: number): Screen {
           render();
         });
         up.disabled = !ok;
-        if (capped) h('p', 't-note', body, `Сначала улучшите ратушу до уровня ${b.lvl + 1}.`);
+        if (capped) h('p', 't-note', body, `Сначала улучшите ратушу до уровня ${thFor(b.t, nextLvl)}.`);
+        else if (tooBig.length)
+          h('p', 't-note', body, tooBig.includes('coins') ? 'Столько монет не помещается в казну: улучшите казну.' : 'Столько дерева и камня не помещается на склад: улучшите склад.');
         else if (noBuilder) h('p', 't-note', body, 'Все строители заняты. Дождитесь окончания стройки.');
         else if (!canAfford(c, cost)) {
           const m = h('p', 't-note', body, 'Не хватает ресурсов. Их можно купить ');
@@ -121,6 +127,14 @@ export function buildingScreen(g: Game, id: number): Screen {
     if (b.t !== 'townhall') {
       const row = h('div', 't-btnrow', body);
       row.style.justifyContent = 'flex-start';
+      if (!b.until) {
+        const mv = btn(row, 't-btn ghost sm', `${UI_SVG.move}Переместить`, () => {
+          haptic.tap();
+          g.startMove(b.id);
+        });
+        mv.style.flex = '0 0 auto';
+      }
+      if (b.t === 'builder') return;
       const del = btn(row, 't-btn danger sm', `${UI_SVG.trash}${confirmDemolish ? 'Точно снести? Вернётся 20%' : 'Снести'}`, () => {
         if (!confirmDemolish) {
           confirmDemolish = true;

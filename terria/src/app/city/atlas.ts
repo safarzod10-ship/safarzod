@@ -30,9 +30,11 @@ interface AtlasJson {
 
 export class BuildingAtlas {
   private json: AtlasJson | null = null;
-  private bitmaps: ImageBitmap[] = [];
-  private sources: ImageSource[] = [];
+  private readonly bitmaps: (ImageBitmap | undefined)[] = [];
+  private readonly sources: (ImageSource | undefined)[] = [];
   private readonly textures = new Map<string, Texture>();
+  private readonly pageListeners: (() => void)[] = [];
+  /** Resolves with the first page (every building's first levels); the rest follow in the background. */
   readonly ready: Promise<void>;
 
   constructor(base = './models/') {
@@ -41,17 +43,35 @@ export class BuildingAtlas {
 
   private async load(base: string): Promise<void> {
     const json = (await (await fetch(base + 'atlas.json')).json()) as AtlasJson;
+    await this.loadPage(base, json, 0);
+    this.json = json;
+    // the packer puts low levels first: later pages hold the grand buildings of
+    // older cities, which show their highest loaded level until the page arrives
+    void (async () => {
+      for (let i = 1; i < json.pages.length; i++) {
+        try {
+          await this.loadPage(base, json, i);
+        } catch (e) {
+          console.warn('atlas page failed', json.pages[i], e);
+          continue;
+        }
+        for (const cb of this.pageListeners) cb();
+      }
+    })();
+  }
+
+  private async loadPage(base: string, json: AtlasJson, i: number): Promise<void> {
     // Premultiplied when decoded: WebGL ignores its premultiply-on-upload flag
     // for ImageBitmap, and straight alpha drawn as premultiplied gives every
     // soft edge a light halo.
-    const bitmaps = await Promise.all(
-      json.pages.map(async (f) => createImageBitmap(await (await fetch(base + f)).blob(), { premultiplyAlpha: 'premultiply' })),
-    );
-    this.bitmaps = bitmaps;
-    this.sources = bitmaps.map(
-      (b) => new ImageSource({ resource: b, autoGenerateMipmaps: true, scaleMode: 'linear', alphaMode: 'premultiplied-alpha' }),
-    );
-    this.json = json;
+    const b = await createImageBitmap(await (await fetch(base + json.pages[i])).blob(), { premultiplyAlpha: 'premultiply' });
+    this.bitmaps[i] = b;
+    this.sources[i] = new ImageSource({ resource: b, autoGenerateMipmaps: true, scaleMode: 'linear', alphaMode: 'premultiplied-alpha' });
+  }
+
+  /** Called whenever another atlas page has loaded (sprites may now show a higher level). */
+  onPage(cb: () => void): void {
+    this.pageListeners.push(cb);
   }
 
   get loaded(): boolean {
@@ -65,25 +85,34 @@ export class BuildingAtlas {
     return `${t}:${Math.min(Math.max(1, lvl), d.maxLevel)}`;
   }
 
-  frame(key: string): Frame | null {
+  /**
+   * The sprite that stands for `key`: a level without its own picture (or
+   * whose atlas page has not arrived yet) uses the highest lower one there is.
+   */
+  private resolve(key: string): string | null {
     if (!this.json) return null;
-    let f = this.json.sprites[key];
-    // a level without its own picture uses the highest one that exists
-    for (let [t, l] = key.split(':'); !f && Number(l) > 1; ) {
-      l = String(Number(l) - 1);
-      f = this.json.sprites[`${t}:${l}`];
-      if (f) break;
+    const [t, lv] = key.split(':');
+    for (let l = Number(lv); l >= 1; l--) {
+      const k = `${t}:${l}`;
+      const f = this.json.sprites[k];
+      if (f && this.sources[f.p]) return k;
     }
-    return f ?? null;
+    return null;
+  }
+
+  frame(key: string): Frame | null {
+    const k = this.resolve(key);
+    return k ? this.json!.sprites[k] : null;
   }
 
   texture(key: string): Texture {
-    let t = this.textures.get(key);
+    const k = this.resolve(key);
+    if (!k) return Texture.EMPTY;
+    let t = this.textures.get(k);
     if (t) return t;
-    const f = this.frame(key);
-    if (!f) return Texture.EMPTY;
-    t = new Texture({ source: this.sources[f.p], frame: new Rectangle(f.x, f.y, f.w, f.h) });
-    this.textures.set(key, t);
+    const f = this.json!.sprites[k];
+    t = new Texture({ source: this.sources[f.p]!, frame: new Rectangle(f.x, f.y, f.w, f.h) });
+    this.textures.set(k, t);
     return t;
   }
 
@@ -140,14 +169,14 @@ export class BuildingAtlas {
     const k = Math.min(px / f.w, px / f.h);
     const w = f.w * k;
     const h = f.h * k;
-    ctx.drawImage(this.bitmaps[f.p], f.x, f.y, f.w, f.h, (px - w) / 2, (px - h) / 2, w, h);
+    ctx.drawImage(this.bitmaps[f.p]!, f.x, f.y, f.w, f.h, (px - w) / 2, (px - h) / 2, w, h);
     return c.toDataURL('image/png');
   }
 
   destroy(): void {
     for (const t of this.textures.values()) t.destroy(false);
-    for (const s of this.sources) s.destroy();
-    for (const b of this.bitmaps) b.close();
+    for (const s of this.sources) s?.destroy();
+    for (const b of this.bitmaps) b?.close();
     this.textures.clear();
   }
 }

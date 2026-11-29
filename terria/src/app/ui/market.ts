@@ -5,6 +5,7 @@
  */
 import { GOODS, MARKET, RES_LABEL, type Good } from '../../game/config.ts';
 import { partialTotal } from '../../game/market.ts';
+import { exchangeOrders, unlockTh } from '../../game/rules.ts';
 import type { MarketResponse, Order, Trade } from '../../game/types.ts';
 import type { Game } from '../context.ts';
 import { btn, clear, dec, duration, h, int, num, plural, uuid } from '../dom.ts';
@@ -13,7 +14,7 @@ import { haptic } from '../tg.ts';
 import type { Screen } from './shell.ts';
 
 type Tab = 'system' | 'exchange';
-const GEN: Record<Good, string> = { wood: 'древесины', stone: 'камня', iron: 'железа', food: 'продуктов', goods: 'товаров' };
+const GEN: Record<Good, string> = { wood: 'дерева', stone: 'камня' };
 
 /** "1,12 за шт." or, for tiny prices, "1 мон. за всё". */
 function unitText(o: Order): string {
@@ -148,10 +149,10 @@ export function marketScreen(g: Game, startTab: Tab = 'system'): Screen {
   // ------------------------------------------------------------ exchange
   const renderExchange = (): void => {
     const c = g.store.city!;
-    if (c.th < MARKET.exchangeTh) {
+    if (exchangeOrders(c) < 1) {
       const box = h('div', 't-locked', content);
-      h('b', '', box, `Биржа откроется на ратуше ${MARKET.exchangeTh} уровня`);
-      box.append('Пока торгуйте со страной по рыночной цене во вкладке рядом.');
+      h('b', '', box, 'Биржа откроется, когда в деревне будет почта');
+      box.append(`Почту можно поставить с ратуши ${unlockTh('post')} уровня. Пока торгуйте со страной по рыночной цене во вкладке рядом.`);
       return;
     }
     if (!book) {
@@ -242,7 +243,7 @@ export function marketScreen(g: Game, startTab: Tab = 'system'): Screen {
 
     // my orders
     const mine = info!.myOrders;
-    h('div', 't-h', content, `Мои заявки · ${mine.length} из ${MARKET.maxOrdersPerCity}`);
+    h('div', 't-h', content, `Мои заявки · ${mine.length} из ${exchangeOrders(c)}`);
     if (!mine.length) h('p', 't-note', content, 'Пока нет. Разместите первую — её увидят все города.');
     const ul = h('ul', 't-rows', content);
     for (const o of mine) {

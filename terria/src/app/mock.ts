@@ -10,10 +10,18 @@ import { driftRef, driftSystem, partialTotal, quote, systemQuota } from '../game
 import {
   advance,
   applyBatch,
+  cityStats,
+  countOf,
   decodeMask,
+  exchangeOrders,
+  freeSpot,
+  maxCountAt,
+  maxLevelAt,
+  migrateCity,
   newCity,
   ownedBits,
   placementError,
+  unlockTh,
   type RegionMask,
 } from '../game/rules.ts';
 import type {
@@ -68,7 +76,7 @@ export class MockTransport implements Transport {
     this.regionId = Number(q.get('region') ?? 412);
     let saved: MockDb | null = null;
     try {
-      if (mode !== 'reset' && mode !== 'demo' && mode !== 'new') saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (mode !== 'reset' && !mode.startsWith('demo') && mode !== 'new') saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     } catch {
       saved = null;
     }
@@ -150,7 +158,9 @@ export class MockTransport implements Transport {
   private city(): CityState {
     const c = this.db.city;
     if (!c) throw new ApiError(404, 'no_city', 'У вас ещё нет города');
-    advance(c, Date.now(), this.masks.get(c.regionId) ?? null);
+    const m = this.masks.get(c.regionId) ?? null;
+    if (m && migrateCity(c, m)) this.save();
+    advance(c, Date.now(), m);
     return c;
   }
 
@@ -170,7 +180,8 @@ export class MockTransport implements Transport {
     if (this.db.city && !this.masks.has(this.db.city.regionId)) await this.mask(this.db.city.regionId);
 
     if (method === 'GET' && p === '/api/me') {
-      if (this.mode === 'demo' && !this.db.city) await this.seedDemo();
+      // ?mock=demo: a town hall 4 village; ?mock=demo9: town hall 9
+      if (this.mode.startsWith('demo') && !this.db.city) await this.seedDemo(Number(this.mode.slice(4)) || 4);
       return structuredClone(this.me()) as T;
     }
     if (method === 'POST' && p === '/api/city') {
@@ -238,7 +249,7 @@ export class MockTransport implements Transport {
     for (const o of this.db.orders) if (o.status === 'open' && o.expiresAt < now) this.expire(o);
     return {
       prices,
-      quota: c ? systemQuota(c) : ({ wood: 0, stone: 0, iron: 0, food: 0, goods: 0 } as Record<Good, number>),
+      quota: c ? systemQuota(c) : ({ wood: 0, stone: 0 } as Record<Good, number>),
       myOrders: this.db.orders.filter((o) => c && o.regionId === c.regionId && o.status === 'open'),
       serverTime: now,
     };
@@ -280,13 +291,13 @@ export class MockTransport implements Transport {
 
   private createOrder(b: Record<string, unknown>): unknown {
     const c = this.city();
-    if (c.th < MARKET.exchangeTh) throw new ApiError(403, 'exchange_locked', 'Биржа откроется на ратуше 2 уровня');
+    if (exchangeOrders(c) < 1) throw new ApiError(403, 'exchange_locked', 'Биржа откроется, когда в деревне будет почта');
     const res = b.res as Good;
     const qty = Math.floor(Number(b.qty));
     const total = Math.round(Number(b.total) * 100) / 100;
     if (!GOODS.includes(res) || !(qty > 0) || !(total >= 1)) throw new ApiError(400, 'bad_request', 'Неверный запрос');
-    if (this.db.orders.filter((o) => o.regionId === c.regionId && o.status === 'open').length >= MARKET.maxOrdersPerCity)
-      throw new ApiError(409, 'too_many_orders', 'Не больше 10 заявок одновременно');
+    if (this.db.orders.filter((o) => o.regionId === c.regionId && o.status === 'open').length >= exchangeOrders(c))
+      throw new ApiError(409, 'too_many_orders', `Не больше ${exchangeOrders(c)} заявок одновременно: улучшите почту`);
     if (b.side === 'buy') {
       if (c.res.coins < total) throw new ApiError(409, 'no_money', 'Не хватает монет');
       c.res.coins -= total;
@@ -352,17 +363,19 @@ export class MockTransport implements Transport {
     return pub;
   }
 
-  private async seedDemo(): Promise<void> {
+  private async seedDemo(th: number): Promise<void> {
     const m = await this.mask(this.regionId);
     const now = Date.now();
-    const c = grow(newCity(this.regionId, 'Новый Берег', m, now - 30 * HOUR), m, 4, 7);
+    const c = grow(newCity(this.regionId, 'Новый Берег', m, now - 30 * HOUR), m, Math.max(1, Math.min(10, th)), 7);
     c.tick = now - 2 * HOUR;
-    c.res = { coins: 18450, wood: 2310, stone: 1860, iron: 420, food: 940, goods: 35 };
-    c.pop = 640;
+    c.res = { coins: 9450, wood: 2310, stone: 1860 };
+    c.pop = Math.min(cityStats(c, m).housing, 170 * th);
     c.crystals = 120;
     c.actions = 300;
-    // a couple of jobs in progress
-    const busy = c.buildings.filter((b) => b.t !== 'townhall').slice(2, 4);
+    // a second builder hut, and a couple of jobs in progress
+    const hut = freeSpot(c, m, 'builder');
+    if (hut) c.buildings.push({ id: c.nextId++, t: 'builder', x: hut.x, y: hut.y, lvl: 1, until: 0 });
+    const busy = c.buildings.filter((b) => b.t !== 'townhall' && b.t !== 'builder' && BUILDINGS[b.t].category !== 'decor').slice(2, 4);
     busy[0].until = now + 38 * 60_000;
     if (busy[1]) {
       busy[1].lvl = 0;
@@ -379,9 +392,9 @@ function grow(c: CityState, m: RegionMask, th: number, seed: number): CityState 
   c.th = th;
   c.buildings[0].lvl = th;
   const owned = ownedBits(c, m);
-  const radius = [0, 7, 12, 17, 22, 26][th - 1];
-  const hx = c.buildings[0].x + 2;
-  const hy = c.buildings[0].y + 2;
+  const radius = [0, 7, 10, 13, 16, 19, 22, 25, 28, 31][th - 1];
+  const hx = c.buildings[0].x + 1;
+  const hy = c.buildings[0].y + 1;
   let count = c.ownedCount;
   for (let y = hy - radius; y <= hy + radius; y++)
     for (let x = hx - radius; x <= hx + radius; x++) {
@@ -400,7 +413,10 @@ function grow(c: CityState, m: RegionMask, th: number, seed: number): CityState 
     }
   c.owned = toB64(owned);
   c.ownedCount = count;
-  const plan: BuildingType[] = ['house', 'farm', 'sawmill', 'house', 'quarry', 'shop', 'house', 'warehouse', 'park', 'house', 'mine', 'hospital', 'house', 'factory', 'farm', 'park', 'house', 'shop'];
+  const plan: BuildingType[] = [
+    'house', 'mine', 'farm', 'house', 'warehouse', 'treasury', 'square', 'house', 'post', 'mine', 'school', 'lamp', 'house',
+    'hospital', 'bench', 'house', 'farm', 'flowerbed', 'house', 'warehouse', 'mine', 'gazebo', 'house', 'treasury', 'house',
+  ];
   let k = 0;
   let guard = 0;
   // ring search outward from the hall so the city is compact
@@ -411,14 +427,16 @@ function grow(c: CityState, m: RegionMask, th: number, seed: number): CityState 
         guard++;
         const t = plan[k % plan.length];
         const d = BUILDINGS[t];
-        if (d.th > th) {
+        if (unlockTh(t) > th || countOf(c, t) >= maxCountAt(t, th)) {
           k++;
+          if (k > plan.length * 3) return c;
           continue;
         }
         const x = hx + dx - (d.size >> 1);
         const y = hy + dy - (d.size >> 1);
         if (placementError(c, m, t, x, y)) continue;
-        const lvl = Math.max(1, Math.min(d.maxLevel, th, 1 + Math.floor(hash(seed * 131 + k) * th)));
+        const top = maxLevelAt(t, th);
+        const lvl = Math.max(1, Math.min(top, top - Math.floor(hash(seed * 131 + k) * 2)));
         c.buildings.push({ id: c.nextId++, t, x, y, lvl, until: 0 });
         k++;
       }

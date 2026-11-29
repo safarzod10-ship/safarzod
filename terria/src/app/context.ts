@@ -9,6 +9,8 @@ export interface Game {
   readonly shell: Shell;
   readonly map: MapApp;
   startBuild(t: BuildingType): void;
+  /** Pick a new spot for a finished building. */
+  startMove(id: number): void;
   startExpand(): void;
   flyHome(): void;
   openBuilding(id: number): void;

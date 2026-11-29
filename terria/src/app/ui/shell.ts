@@ -25,7 +25,8 @@ export interface TopValues {
   pop: number;
   housing: number;
   happiness: number;
-  storage: number;
+  /** storage per resource */
+  cap: Record<Res, number>;
 }
 
 export class Shell {
@@ -149,7 +150,8 @@ export class Shell {
     this.purse.coins.b.textContent = num(v.res.coins);
     const ph = v.perHour.coins ?? 0;
     this.purse.coins.s.textContent = perHour(ph);
-    this.purse.coins.s.className = ph >= 0 ? 'up' : 'down';
+    this.purse.coins.s.className = v.res.coins >= v.cap.coins * 0.98 ? 'full' : ph >= 0 ? 'up' : 'down';
+    if (v.res.coins >= v.cap.coins * 0.98) this.purse.coins.s.textContent = 'казна полна';
     this.purse.crystals.b.textContent = num(v.crystals);
     this.purse.crystals.s.textContent = 'кристаллы';
     this.purse.pop.b.textContent = num(v.pop);
@@ -157,7 +159,7 @@ export class Shell {
     for (const [r, s] of this.stock) {
       const val = v.res[r];
       s.v.textContent = num(val);
-      s.btn.classList.toggle('is-full', val >= v.storage * 0.98);
+      s.btn.classList.toggle('is-full', val >= v.cap[r] * 0.98);
       s.btn.classList.toggle('is-low', (v.perHour[r] ?? 0) < 0 && val < -(v.perHour[r] ?? 0) * 3);
     }
   }

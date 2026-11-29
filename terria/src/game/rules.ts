@@ -8,31 +8,30 @@
  */
 import { fromB64, getBit, newBits, setBit, toB64 } from './bits.ts';
 import {
+  BUILDER_HUTS,
   BUILDINGS,
-  CRYSTAL_SHOP,
+  CAP_LEVEL,
+  DECOR_HOURS,
   ECONOMY,
-  GOODS,
   LAND,
-  LATE_GOODS,
-  LATE_IRON,
   LEVEL_COST,
   LEVEL_HOURS,
-  LEVEL_JOBS,
   LEVEL_OUT,
-  MARKET,
   NAME,
   REFERENCE_REGION_CELLS,
   RESOURCES,
   START,
   TOWNHALL,
   type BuildingType,
-  type Res,
+  type Cost,
 } from './config.ts';
 import type { Action, ActionResult, Building, CityState, RegionMaskDTO, Stock } from './types.ts';
 
 const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
-export type Cost = Partial<Record<Res, number>>;
+export type { Cost };
+/** Current CityState schema (v1: the first roster with sawmills, iron, food and goods). */
+export const CITY_VERSION = 2;
 
 // ---------------------------------------------------------------- region mask
 
@@ -105,8 +104,8 @@ export function newCity(regionId: number, name: string, m: RegionMask, now: numb
         count++;
       }
     }
-  return {
-    v: 1,
+  const c: CityState = {
+    v: CITY_VERSION,
     regionId,
     name: cleanName(name) ?? `Город ${regionId + 1}`,
     res: { ...START.res },
@@ -118,7 +117,6 @@ export function newCity(regionId: number, name: string, m: RegionMask, now: numb
     ownedCount: count,
     buildings: [{ id: 1, t: 'townhall', x: m.hall.x, y: m.hall.y, lvl: 1, until: 0 }],
     nextId: 2,
-    extraBuilders: 0,
     tick: now,
     day: dayNumber(now),
     soldToday: {},
@@ -127,6 +125,81 @@ export function newCity(regionId: number, name: string, m: RegionMask, now: numb
     createdAt: now,
     actions: 0,
   };
+  placeHuts(c, m, 1);
+  return c;
+}
+
+/** The free builder hut (and, for old cities, the builders bought before huts): next to the town hall. */
+function placeHuts(c: CityState, m: RegionMask, want: number): void {
+  while (countOf(c, 'builder') < want) {
+    const p = freeSpot(c, m, 'builder');
+    if (!p) return;
+    c.buildings.push({ id: c.nextId++, t: 'builder', x: p.x, y: p.y, lvl: 1, until: 0 });
+  }
+}
+
+/** The free owned spot for `t` nearest to (cx, cy) (default: just outside the town hall). */
+export function freeSpot(c: CityState, m: RegionMask, t: BuildingType, cx?: number, cy?: number): { x: number; y: number } | null {
+  const hall = c.buildings.find((b) => b.t === 'townhall');
+  const s = BUILDINGS[t].size;
+  const ox = cx ?? (hall ? hall.x + BUILDINGS.townhall.size + 1 : m.hall.x);
+  const oy = cy ?? (hall ? hall.y + 1 : m.hall.y);
+  const owned = ownedBits(c, m);
+  const occ = occupancy(c, m);
+  let best: { x: number; y: number } | null = null;
+  let bestD = Infinity;
+  for (let y = m.y0; y <= m.y0 + m.h - s; y++)
+    for (let x = m.x0; x <= m.x0 + m.w - s; x++) {
+      const d = (x - ox) * (x - ox) + (y - oy) * (y - oy);
+      if (d >= bestD) continue;
+      if (!placementError(c, m, t, x, y, owned, occ)) {
+        best = { x, y };
+        bestD = d;
+      }
+    }
+  return best;
+}
+
+/**
+ * Bring an older city up to CITY_VERSION. v1 -> v2: the new roster. Removed
+ * buildings (sawmill, quarry, shop, factory) are refunded in coins, park and
+ * statue become square and monument, iron / food / goods are bought back at
+ * the system price, crystal builders become builder huts. Returns true when
+ * something changed.
+ */
+export function migrateCity(c: CityState, m: RegionMask): boolean {
+  if (c.v >= CITY_VERSION) return false;
+  const res = c.res as unknown as Record<string, number>;
+  let coins = 0;
+  // the old market paid 0.75 of the reference price: iron 2.5, food 0.75, goods 7
+  coins += (res.iron ?? 0) * 2.5 * 0.75 + (res.food ?? 0) * 0.75 * 0.75 + (res.goods ?? 0) * 7 * 0.75;
+  // old level-1 costs in coins (wood and stone counted 1:1); level n cost x[1, 3, 8, 20, 50]
+  const OLD: Record<string, number> = { sawmill: 50, quarry: 55, shop: 145, factory: 1135 };
+  const OLD_LEVEL = [1, 3, 8, 20, 50];
+  const kept: Building[] = [];
+  for (const b of c.buildings as unknown as { t: string; lvl: number; until: number; id: number; x: number; y: number }[]) {
+    if (b.t in OLD) {
+      let spent = 0;
+      for (let l = 1; l <= b.lvl + (b.until ? 1 : 0); l++) spent += OLD[b.t] * (OLD_LEVEL[l - 1] ?? 50);
+      coins += spent * 0.8;
+      continue;
+    }
+    if (b.t === 'park') b.t = 'square';
+    if (b.t === 'statue') b.t = 'monument';
+    if (!(b.t in BUILDINGS)) continue;
+    const d = BUILDINGS[b.t as BuildingType];
+    if (b.lvl > d.maxLevel) b.lvl = d.maxLevel;
+    if (b.lvl >= d.maxLevel) b.until = 0;
+    kept.push(b as Building);
+  }
+  c.buildings = kept;
+  c.res = { coins: Math.max(0, (res.coins ?? 0) + Math.floor(coins)), wood: Math.max(0, res.wood ?? 0), stone: Math.max(0, res.stone ?? 0) };
+  const sold = c.soldToday as Record<string, number>;
+  c.soldToday = { wood: sold.wood ?? 0, stone: sold.stone ?? 0 };
+  placeHuts(c, m, 1 + Math.max(0, c.extraBuilders ?? 0));
+  delete c.extraBuilders;
+  c.v = CITY_VERSION;
+  return true;
 }
 
 export function cleanName(raw: string): string | null {
@@ -136,6 +209,53 @@ export function cleanName(raw: string): string | null {
 }
 
 export const dayNumber = (ms: number): number => Math.floor(ms / DAY);
+
+// ---------------------------------------------------------------- limits
+
+/** Town hall level that opens the type. */
+export function unlockTh(t: BuildingType): number {
+  const i = BUILDINGS[t].lvl.findIndex((l) => l > 0);
+  return i < 0 ? 99 : i + 1;
+}
+/** Max level of the type at town hall `th`. */
+export function maxLevelAt(t: BuildingType, th: number): number {
+  return BUILDINGS[t].lvl[Math.max(1, Math.min(10, th)) - 1] ?? 0;
+}
+/** How many of the type may stand at town hall `th`. */
+export function maxCountAt(t: BuildingType, th: number): number {
+  return BUILDINGS[t].count[Math.max(1, Math.min(10, th)) - 1] ?? 0;
+}
+export function countOf(c: CityState, t: BuildingType): number {
+  let n = 0;
+  for (const b of c.buildings) if (b.t === t) n++;
+  return n;
+}
+/** Placed at once without a builder (decorations, builder huts). */
+export function isInstant(t: BuildingType): boolean {
+  const d = BUILDINGS[t];
+  return d.category === 'decor' || t === 'builder';
+}
+/** Crystals for the next builder hut (the first is free), or null when all five stand. */
+export function hutPrice(c: CityState): number | null {
+  const n = countOf(c, 'builder');
+  return n < BUILDER_HUTS.length ? BUILDER_HUTS[n] : null;
+}
+/** Crystal price of placing one more of `t` (0 = paid with resources). */
+export function crystalPrice(c: CityState, t: BuildingType): number {
+  if (t === 'builder') return hutPrice(c) ?? Infinity;
+  return BUILDINGS[t].crystals ?? 0;
+}
+/** Why a new `t` cannot be placed right now (ignores the spot), or null. */
+export function buildBlock(c: CityState, t: BuildingType, now: number): string | null {
+  const d = BUILDINGS[t];
+  if (!d || t === 'townhall') return 'unknown';
+  if (maxLevelAt(t, c.th) < 1) return 'locked';
+  if (countOf(c, t) >= maxCountAt(t, c.th)) return t === 'builder' ? 'already' : 'too_many_buildings';
+  if (!isInstant(t) && busyBuilders(c, now) >= builderCount(c)) return 'no_builder';
+  if (c.crystals < crystalPrice(c, t)) return 'no_crystals';
+  if (!canAfford(c, buildingCost(t, 1))) return 'no_money';
+  return null;
+}
 
 // ---------------------------------------------------------------- costs
 
@@ -147,25 +267,20 @@ export function buildingCost(t: BuildingType, toLevel: number): Cost {
     const v = d.cost[r];
     if (v) c[r] = Math.round(v * k);
   }
-  const coins = d.cost.coins ?? 0;
-  if (toLevel >= 4 && coins) c.iron = (c.iron ?? 0) + Math.round(coins * k * LATE_IRON);
-  if (toLevel >= 5 && coins) c.goods = (c.goods ?? 0) + Math.round(coins * k * LATE_GOODS);
   return c;
 }
 
 export function buildHours(t: BuildingType, toLevel: number): number {
-  if (BUILDINGS[t].category === 'decor') return 0.02;
+  if (isInstant(t)) return DECOR_HOURS;
   const size = BUILDINGS[t].size;
-  return (LEVEL_HOURS[toLevel - 1] ?? 1) * Math.sqrt((size * size) / 16);
+  return (LEVEL_HOURS[toLevel - 1] ?? 1) * Math.sqrt((size * size) / 9);
 }
 
 export function townhallCost(th: number): Cost {
   const k = TOWNHALL.cost[th - 1];
   if (k === undefined) return {};
-  const c: Cost = { coins: k, wood: Math.round(k * 0.3), stone: Math.round(k * 0.3) };
-  if (th >= 3) c.iron = Math.round(k * 0.1);
-  if (th >= 5) c.goods = Math.round(k * 0.02);
-  return c;
+  const mat = Math.round(k * TOWNHALL.materials);
+  return { coins: k, wood: mat, stone: Math.round(mat * 0.8) };
 }
 
 export interface Requirement {
@@ -178,11 +293,11 @@ export interface Requirement {
 export function townhallRequirements(c: CityState, m: RegionMask): Requirement[] {
   if (c.th >= TOWNHALL.maxLevel) return [];
   const i = c.th - 1;
-  const pop = Math.round(TOWNHALL.pop[i] * regionScale(m));
+  const pop = TOWNHALL.pop[i];
   const share = c.ownedCount / m.cells;
   return [
     { label: 'Жители', have: Math.floor(c.pop), need: pop, ok: c.pop >= pop },
-    { label: 'Земля, %', have: Math.floor(share * 1000) / 10, need: TOWNHALL.land[i] * 100, ok: share >= TOWNHALL.land[i] },
+    { label: 'Земля, %', have: Math.floor(share * 1000) / 10, need: Math.round(TOWNHALL.land[i] * 1000) / 10, ok: share >= TOWNHALL.land[i] },
   ];
 }
 
@@ -212,116 +327,94 @@ export function missing(c: CityState, cost: Cost): Cost {
   }
   return m;
 }
+/** Resources of `cost` that do not fit in the storage at all (upgrade the treasury / warehouse). */
+export function overCap(cost: Cost, cap: Stock): Cost {
+  const m: Cost = {};
+  for (const r of RESOURCES) if ((cost[r] ?? 0) > cap[r] + 1e-9) m[r] = cost[r];
+  return m;
+}
 function pay(c: CityState, cost: Cost): void {
   for (const r of RESOURCES) c.res[r] = Math.max(0, c.res[r] - (cost[r] ?? 0));
 }
 
 // ---------------------------------------------------------------- builders
 
+/** One builder per finished builder hut. */
 export function builderCount(c: CityState): number {
-  return TOWNHALL.builders[c.th - 1] + c.extraBuilders;
+  let n = 0;
+  for (const b of c.buildings) if (b.t === 'builder' && b.lvl >= 1) n++;
+  return Math.max(1, n);
 }
 export function busyBuilders(c: CityState, now: number): number {
   let n = c.thUntil > now ? 1 : 0;
-  for (const b of c.buildings) if (b.until > now) n++;
+  for (const b of c.buildings) if (b.until > now && !isInstant(b.t)) n++;
   return n;
 }
-export function maxBuildingLevel(c: CityState): number {
-  return Math.min(5, c.th);
+/** Highest level any building may reach at the current town hall (for summaries). */
+export function maxBuildingLevel(c: CityState, t: BuildingType = 'house'): number {
+  return maxLevelAt(t, c.th);
+}
+
+/** Open player-exchange orders the city may keep (0: no post yet, the exchange is closed). */
+export function exchangeOrders(c: CityState): number {
+  let n = 0;
+  for (const b of c.buildings) if (b.t === 'post' && b.lvl >= 1) n = Math.max(n, (BUILDINGS.post.orders ?? 2) * b.lvl);
+  return n;
 }
 
 // ---------------------------------------------------------------- economy
 
 export interface CityStats {
   housing: number;
-  jobs: number;
-  workers: number;
   care: number;
   joy: number;
-  shopCap: number;
-  upkeep: number;
-  storage: number;
-  /** production per hour (already scaled by worker efficiency) */
+  edu: number;
+  /** storage per resource */
+  cap: Stock;
+  /** production per hour per resource (coins: every source together) */
   prod: Stock;
-  /** consumption per hour */
-  use: Stock;
   happiness: number;
   /** coins per hour by source */
-  income: { townhall: number; taxes: number; shops: number; upkeep: number; net: number };
-  efficiency: number;
+  income: { townhall: number; taxes: number; mines: number; net: number };
+  /** share of citizens taught by schools, 0..1 */
+  educated: number;
 }
 
-/** Completed level used for effects at time `now`. */
-function liveLevel(b: Building): number {
-  return b.lvl;
-}
-
-export function cityStats(c: CityState, m: RegionMask | null): CityStats {
-  let housing = BUILDINGS.townhall.housing! * c.th;
-  let jobs = 0;
+export function cityStats(c: CityState, _m?: RegionMask | null): CityStats {
+  let housing = (BUILDINGS.townhall.housing ?? 0) * c.th;
   let care = 0;
   let joy = 0;
-  let shopCap = 0;
   let edu = 0;
-  let upkeep = 0;
-  let storage = TOWNHALL.storagePerLevel * c.th;
-  const raw: Stock = { coins: 0, wood: 0, stone: 0, iron: 0, food: 0, goods: 0 };
-  const inp: Stock = { coins: 0, wood: 0, stone: 0, iron: 0, food: 0, goods: 0 };
+  const cap: Stock = { coins: TOWNHALL.coinCap[c.th - 1] ?? 0, wood: TOWNHALL.matCap[c.th - 1] ?? 0, stone: TOWNHALL.matCap[c.th - 1] ?? 0 };
+  const raw: Stock = { coins: 0, wood: 0, stone: 0 };
   for (const b of c.buildings) {
-    const l = liveLevel(b);
+    const l = b.lvl;
     if (l < 1 || b.t === 'townhall') continue;
     const d = BUILDINGS[b.t];
+    if (!d) continue;
     const k = LEVEL_OUT[l - 1];
-    upkeep += d.upkeep * k;
     housing += (d.housing ?? 0) * k;
-    jobs += (d.jobs ?? 0) * LEVEL_JOBS[l - 1];
     care += (d.care ?? 0) * k;
-    joy += d.joy ?? 0;
-    shopCap += (d.shop ?? 0) * k;
     edu += (d.edu ?? 0) * k;
-    storage += (d.storage ?? 0) * k;
-    const bonus = d.forestBonus && m && woodedShare(b, m) >= 0.5 ? d.forestBonus : 1;
-    if (d.out) for (const r of RESOURCES) raw[r] += (d.out[r] ?? 0) * k * bonus;
-    if (d.inp) for (const r of RESOURCES) inp[r] += (d.inp[r] ?? 0) * k;
-  }
-  const workers = Math.min(c.pop, jobs);
-  const efficiency = jobs > 0 ? workers / jobs : 0;
-  const prod: Stock = { coins: 0, wood: 0, stone: 0, iron: 0, food: 0, goods: 0 };
-  const use: Stock = { coins: 0, wood: 0, stone: 0, iron: 0, food: 0, goods: 0 };
-  for (const r of RESOURCES) {
-    prod[r] = raw[r] * efficiency;
-    use[r] = inp[r] * efficiency;
-  }
-  use.food += c.pop * ECONOMY.foodPerCitizen;
-
-  const fed = c.res.food > 0.5 || prod.food >= use.food || c.res.coins > 1;
-  const careScore = Math.min(20, (care / Math.max(1, c.pop)) * 20);
-  const joyScore = Math.min(20, (joy * 100) / Math.max(100, c.pop));
-  const bigWithoutCare = c.pop > 300 * regionScaleOr1(m) && care < c.pop * 0.5 ? 15 : 0;
-  const happiness = Math.max(0, Math.min(100, 55 + (fed ? 10 : -30) + careScore + joyScore - bigWithoutCare));
-  const hf = 0.5 + happiness / 100;
-
-  const townhall = TOWNHALL.incomePerLevel * c.th;
-  const educated = Math.min(1, edu / Math.max(1, c.pop));
-  const taxes = workers * ECONOMY.taxPerWorker * hf * (1 + ECONOMY.educationBonus * educated);
-  const shops = Math.min(shopCap, c.pop * ECONOMY.shopDemandPerCitizen) * hf;
-  const net = townhall + taxes + shops - upkeep;
-  return {
-    housing, jobs, workers, care, joy, shopCap, upkeep, storage, prod, use, happiness, efficiency,
-    income: { townhall, taxes, shops, upkeep, net },
-  };
-}
-const regionScaleOr1 = (m: RegionMask | null): number => (m ? regionScale(m) : 1);
-
-export function woodedShare(b: Building, m: RegionMask): number {
-  const s = BUILDINGS[b.t].size;
-  let n = 0;
-  for (let y = b.y; y < b.y + s; y++)
-    for (let x = b.x; x < b.x + s; x++) {
-      const i = cellIndex(m, x, y);
-      if (i >= 0 && getBit(m.wood, i)) n++;
+    joy += d.joy ?? 0;
+    for (const r of RESOURCES) {
+      raw[r] += (d.out?.[r] ?? 0) * k;
+      cap[r] += (d.cap?.[r] ?? 0) * CAP_LEVEL[l - 1];
     }
-  return n / (s * s);
+  }
+  const pop = Math.max(1, c.pop);
+  const careScore = Math.min(20, (care / pop) * 20);
+  const joyScore = Math.min(20, (joy * 100) / Math.max(100, pop));
+  const bigWithoutCare = c.pop > 300 && care < c.pop * 0.5 ? 15 : 0;
+  const happiness = Math.max(0, Math.min(100, 60 + careScore + joyScore - bigWithoutCare));
+  const hf = 0.5 + happiness / 100;
+  const educated = Math.min(1, edu / pop);
+  const townhall = TOWNHALL.incomePerLevel * c.th;
+  const taxes = c.pop * ECONOMY.taxPerCitizen * hf * (1 + ECONOMY.educationBonus * educated);
+  const mines = raw.coins;
+  const net = townhall + taxes + mines;
+  const prod: Stock = { coins: net, wood: raw.wood, stone: raw.stone };
+  return { housing, care, joy, edu, cap, prod, happiness, educated, income: { townhall, taxes, mines, net } };
 }
 
 /** Finish everything that completed by `t`. */
@@ -348,8 +441,8 @@ function nextCompletion(c: CityState, after: number): number {
 /**
  * Simulate the economy from c.tick to `now`. Production is capped at
  * ECONOMY.offlineCapHours; constructions complete on time regardless.
- * The city never dies: hunger lowers happiness and growth, and the
- * population never drops below the starting one.
+ * Production stops at the storage cap (purchases and refunds may exceed it).
+ * The village never dies: the population never drops below the start.
  */
 export function advance(c: CityState, now: number, m: RegionMask | null): void {
   if (now <= c.tick) return;
@@ -360,39 +453,19 @@ export function advance(c: CityState, now: number, m: RegionMask | null): void {
     completeUntil(c, now - cap);
     t = now - cap;
   }
-  const foodImport = MARKET.base.food * MARKET.systemSellMul;
   while (t < now) {
     completeUntil(c, t);
     const step = Math.min(now, t + HOUR, nextCompletion(c, t));
     const h = (step - t) / HOUR;
     const s = cityStats(c, m);
-    // resources: production stops at the storage cap, purchases may exceed it
-    for (const r of GOODS) {
-      const net = s.prod[r] - s.use[r];
-      if (r === 'food') continue;
-      if (net > 0) {
-        if (c.res[r] < s.storage) c.res[r] = Math.min(s.storage, c.res[r] + net * h);
-      } else c.res[r] = Math.max(0, c.res[r] + net * h);
+    for (const r of RESOURCES) {
+      const add = s.prod[r] * h;
+      if (add > 0 && c.res[r] < s.cap[r]) c.res[r] = Math.min(s.cap[r], c.res[r] + add);
     }
-    // factory inputs are consumed only if available
-    if (s.use.wood > 0 && c.res.wood <= 0) c.res.goods = Math.max(0, c.res.goods - s.prod.goods * h);
-    // food: produce, eat, import the shortfall with coins if possible
-    let food = c.res.food + (s.prod.food - s.use.food) * h;
-    if (food < 0) {
-      const can = Math.min(-food, Math.max(0, c.res.coins) / foodImport);
-      c.res.coins -= can * foodImport;
-      food += can;
-    }
-    if (s.prod.food > s.use.food) food = Math.min(food, Math.max(s.storage, c.res.food));
-    c.res.food = Math.max(0, food);
-    // coins
-    c.res.coins = Math.max(0, c.res.coins + s.income.net * h);
-    // population
+    // population grows into free housing while people are content
     const free = s.housing - c.pop;
-    const fed = c.res.food > 0 || s.prod.food >= s.use.food;
-    if (free > 0 && fed && s.happiness >= 40) c.pop = Math.min(s.housing, c.pop + Math.max(h, free * ECONOMY.growthPerHour * h));
+    if (free > 0 && s.happiness >= 40) c.pop = Math.min(s.housing, c.pop + Math.max(h, free * ECONOMY.growthPerHour * h));
     else if (free < 0) c.pop = Math.max(START.pop, s.housing);
-    if (!fed || s.happiness < 25) c.pop = Math.max(START.pop, c.pop * Math.pow(0.995, h));
     t = step;
   }
   completeUntil(c, now);
@@ -411,7 +484,7 @@ export function occupancy(c: CityState, m: RegionMask, ignoreId = -1): Uint8Arra
   const occ = newBits(m.w * m.h);
   for (const b of c.buildings) {
     if (b.id === ignoreId) continue;
-    const s = BUILDINGS[b.t].size;
+    const s = BUILDINGS[b.t]?.size ?? 1;
     for (let y = b.y; y < b.y + s; y++)
       for (let x = b.x; x < b.x + s; x++) {
         const i = cellIndex(m, x, y);
@@ -441,6 +514,7 @@ export const ERRORS: Record<string, string> = {
   locked: 'Нужна ратуша выше',
   no_builder: 'Все строители заняты',
   no_money: 'Не хватает ресурсов',
+  no_room: 'Не помещается в хранилище: улучшите казну или склад',
   no_crystals: 'Не хватает кристаллов',
   not_owned: 'Эта земля вам не принадлежит',
   occupied: 'Место занято',
@@ -454,6 +528,7 @@ export const ERRORS: Record<string, string> = {
   bad_name: 'Название: от 2 до 24 символов',
   already: 'Уже куплено',
   too_many: 'Слишком много за раз',
+  too_many_buildings: 'Больше таких зданий сейчас нельзя: нужна ратуша выше',
 };
 
 export function applyAction(c: CityState, a: Action, m: RegionMask, now: number): ActionResult {
@@ -463,24 +538,16 @@ export function applyAction(c: CityState, a: Action, m: RegionMask, now: number)
     case 'build': {
       const d = BUILDINGS[a.t];
       if (!d || a.t === 'townhall') return fail('unknown');
-      if (c.th < d.th) return fail('locked');
       if (!Number.isInteger(a.x) || !Number.isInteger(a.y)) return fail('unknown');
+      const block = buildBlock(c, a.t, now);
+      if (block && block !== 'no_money' && block !== 'no_crystals') return fail(block);
       const err = placementError(c, m, a.t, a.x, a.y);
       if (err) return fail(err);
-      const decor = d.category === 'decor';
-      if (!decor && busyBuilders(c, now) >= builderCount(c)) return fail('no_builder');
-      if (d.crystals) {
-        if (c.crystals < d.crystals) return fail('no_crystals');
-        c.crystals -= d.crystals;
-      }
-      const cost = buildingCost(a.t, 1);
-      if (!canAfford(c, cost)) {
-        if (d.crystals) c.crystals += d.crystals;
-        return fail('no_money');
-      }
-      pay(c, cost);
-      const ms = buildHours(a.t, 1) * HOUR;
-      c.buildings.push({ id: c.nextId++, t: a.t, x: a.x, y: a.y, lvl: 0, until: now + ms });
+      if (block) return fail(block);
+      c.crystals -= crystalPrice(c, a.t);
+      pay(c, buildingCost(a.t, 1));
+      if (isInstant(a.t)) c.buildings.push({ id: c.nextId++, t: a.t, x: a.x, y: a.y, lvl: 1, until: 0 });
+      else c.buildings.push({ id: c.nextId++, t: a.t, x: a.x, y: a.y, lvl: 0, until: now + buildHours(a.t, 1) * HOUR });
       break;
     }
     case 'upgrade': {
@@ -489,7 +556,7 @@ export function applyAction(c: CityState, a: Action, m: RegionMask, now: number)
       if (b.until) return fail('busy');
       const d = BUILDINGS[b.t];
       if (b.lvl >= d.maxLevel) return fail('max_level');
-      if (b.lvl >= maxBuildingLevel(c)) return fail('locked');
+      if (b.lvl >= maxLevelAt(b.t, c.th)) return fail('locked');
       if (busyBuilders(c, now) >= builderCount(c)) return fail('no_builder');
       const cost = buildingCost(b.t, b.lvl + 1);
       if (!canAfford(c, cost)) return fail('no_money');
@@ -497,9 +564,20 @@ export function applyAction(c: CityState, a: Action, m: RegionMask, now: number)
       b.until = now + buildHours(b.t, b.lvl + 1) * HOUR;
       break;
     }
+    case 'move': {
+      const b = c.buildings.find((x) => x.id === a.id);
+      if (!b) return fail('not_found');
+      if (b.until) return fail('busy');
+      if (!Number.isInteger(a.x) || !Number.isInteger(a.y)) return fail('unknown');
+      const err = placementError(c, m, b.t, a.x, a.y, undefined, occupancy(c, m, b.id));
+      if (err) return fail(err);
+      b.x = a.x;
+      b.y = a.y;
+      break;
+    }
     case 'demolish': {
       const idx = c.buildings.findIndex((x) => x.id === a.id);
-      if (idx < 0 || c.buildings[idx].t === 'townhall') return fail('not_found');
+      if (idx < 0 || c.buildings[idx].t === 'townhall' || c.buildings[idx].t === 'builder') return fail('not_found');
       const b = c.buildings[idx];
       // a fifth of the last level comes back
       const back = buildingCost(b.t, Math.max(1, b.lvl));
@@ -527,13 +605,6 @@ export function applyAction(c: CityState, a: Action, m: RegionMask, now: number)
       const n = cleanName(a.name);
       if (!n) return fail('bad_name');
       c.name = n;
-      break;
-    }
-    case 'builder': {
-      if (c.extraBuilders >= 1) return fail('already');
-      if (c.crystals < CRYSTAL_SHOP.extraBuilder) return fail('no_crystals');
-      c.crystals -= CRYSTAL_SHOP.extraBuilder;
-      c.extraBuilders++;
       break;
     }
     default:
@@ -606,5 +677,8 @@ export function applyBatch(c: CityState, actions: Action[], m: RegionMask, now: 
 
 /** A coarse score for the leaderboard / map labels. */
 export function cityLevelLabel(th: number): string {
-  return ['Поселение', 'Деревня', 'Городок', 'Город', 'Большой город', 'Мегаполис'][th - 1] ?? 'Поселение';
+  return (
+    ['Хутор', 'Поселение', 'Деревня', 'Большая деревня', 'Село', 'Местечко', 'Городок', 'Город', 'Большой город', 'Столица края'][th - 1] ??
+    'Хутор'
+  );
 }

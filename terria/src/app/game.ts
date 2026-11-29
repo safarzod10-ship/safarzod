@@ -6,10 +6,7 @@ import type { CameraView } from '../camera/CameraController.ts';
 import { BUILDINGS, CELL_M, type BuildingType } from '../game/config.ts';
 import { getBit } from '../game/bits.ts';
 import {
-  builderCount,
-  busyBuilders,
-  buildingCost,
-  canAfford,
+  buildBlock,
   cityStats,
   ERRORS,
   landCost,
@@ -44,7 +41,7 @@ import './app.css';
 
 type Mode =
   | { kind: 'none' }
-  | { kind: 'build'; t: BuildingType; cx: number; cy: number; pinned: boolean }
+  | { kind: 'build'; t: BuildingType; cx: number; cy: number; pinned: boolean; moveId?: number }
   | { kind: 'expand'; selected: Set<number>; brush: boolean; pay: 'coins' | 'crystals' };
 
 const GUIDE_KEY = 'terria-guide-done';
@@ -75,6 +72,11 @@ export class TerriaGame implements Game {
     this.expand = new ExpandOverlay(layers.overlay);
     this.others = new OthersLayer(api, this.atlas, layers);
     this.others.onClearingsChanged = () => this.updateClearings();
+    this.atlas.onPage(() => {
+      this.city?.refreshSprites();
+      this.others.refreshSprites();
+      this.map.wake();
+    });
     this.shell.onTab = (t) => this.openTab(t);
     this.shell.onTreasury = () => this.shell.openSheet(treasuryScreen(this));
     this.store.on(() => this.onStore());
@@ -162,9 +164,7 @@ export class TerriaGame implements Game {
       this.map.wake();
     }
     const s = cityStats(c, m);
-    const perHour = { coins: s.income.net } as Record<string, number>;
-    for (const r of ['wood', 'stone', 'iron', 'food', 'goods'] as const) perHour[r] = s.prod[r] - s.use[r];
-    this.shell.setTop({ res: c.res, perHour, crystals: c.crystals, pop: c.pop, housing: s.housing, happiness: s.happiness, storage: s.storage });
+    this.shell.setTop({ res: c.res, perHour: s.prod, crystals: c.crystals, pop: c.pop, housing: s.housing, happiness: s.happiness, cap: s.cap });
     this.shell.setBadge('build', 0);
     this.updateGuide();
   }
@@ -348,26 +348,28 @@ export class TerriaGame implements Game {
   }
 
   // ------------------------------------------------------------------ build mode
-  startBuild(t: BuildingType): void {
+  startBuild(t: BuildingType, moveId?: number): void {
     const c = this.store.city;
     if (!c) return;
     this.endMode();
-    this.mode = { kind: 'build', t, cx: 0, cy: 0, pinned: false };
+    const moving = moveId !== undefined ? c.buildings.find((b) => b.id === moveId) : undefined;
+    this.mode = { kind: 'build', t, cx: moving?.x ?? 0, cy: moving?.y ?? 0, pinned: !!moving, moveId };
     const d = BUILDINGS[t];
-    this.shell.setTab('build');
-    this.shell.openMode(d.name, () => this.endMode());
+    this.shell.setTab(moving ? 'map' : 'build');
+    this.shell.openMode(moving ? `${d.name}: новое место` : d.name, () => this.endMode());
     this.shell.root.classList.add('is-placing');
-    this.ghost.show(t);
+    this.ghost.show(t, moving?.lvl ?? 1);
     const tools = this.shell.modeTools;
     btn(tools, 't-btn ghost', 'Отмена', () => this.endMode());
-    this.confirmBtn = btn(tools, 't-btn', `${UI_SVG.check}Построить`, () => this.confirmBuild());
+    this.confirmBtn = btn(tools, 't-btn', `${UI_SVG.check}${moving ? 'Поставить' : 'Построить'}`, () => this.confirmBuild());
     // zoom in enough to see cells
     const v = this.map.camera.getView();
-    if (v.scale < 0.7) this.flyToCity(false, 1);
-    this.placeGhost();
+    if (moving) this.map.camera.flyTo((moving.x + d.size / 2) * CELL_M, (moving.y + d.size / 2) * CELL_M + 40, Math.max(1, v.scale), true);
+    else if (v.scale < 0.7) this.flyToCity(false, 1);
+    this.placeGhost(!moving);
     // start on the nearest free spot instead of on top of another building
     const m = this.store.mask;
-    if (m && placementError(c, m, t, this.mode.cx, this.mode.cy)) {
+    if (!moving && m && placementError(c, m, t, this.mode.cx, this.mode.cy)) {
       const spot = nearestFreeSpot(c, m, t, this.mode.cx, this.mode.cy);
       if (spot) {
         this.mode.cx = spot.x;
@@ -378,6 +380,13 @@ export class TerriaGame implements Game {
     }
   }
   private confirmBtn: HTMLButtonElement | null = null;
+
+  startMove(id: number): void {
+    const b = this.store.city?.buildings.find((x) => x.id === id);
+    if (!b || b.until) return;
+    this.shell.closeSheet();
+    this.startBuild(b.t, id);
+  }
 
   /** Position the ghost: at the tapped cell, or under the screen centre. */
   private placeGhost(followCentre = true): void {
@@ -393,11 +402,12 @@ export class TerriaGame implements Game {
       this.mode.cx = Math.floor(p.x / CELL_M - s / 2 + 0.5);
       this.mode.cy = Math.floor(p.y / CELL_M - s / 2 + 0.5);
     }
-    const err = placementError(c, m, t, this.mode.cx, this.mode.cy);
-    const cost = buildingCost(t, 1);
+    const moveId = this.mode.moveId;
+    const err = placementError(c, m, t, this.mode.cx, this.mode.cy, undefined, moveId !== undefined ? occupancy(c, m, moveId) : undefined);
     const d = BUILDINGS[t];
-    const noBuilder = d.category !== 'decor' && busyBuilders(c, this.store.now()) >= builderCount(c);
-    const money = canAfford(c, cost) && (!d.crystals || c.crystals >= d.crystals);
+    const block = moveId !== undefined ? null : buildBlock(c, t, this.store.now());
+    const noBuilder = block === 'no_builder';
+    const money = block !== 'no_money' && block !== 'no_crystals';
     this.ghost.place(this.mode.cx, this.mode.cy, !err, this.map.camera.getView().scale);
     const msg = this.shell.modeMsg;
     msg.className = 't-mode__msg';
@@ -411,23 +421,27 @@ export class TerriaGame implements Game {
       msg.textContent = 'Все строители заняты.';
       msg.classList.add('bad');
     } else if (!money) {
-      msg.textContent = 'Не хватает ресурсов.';
+      msg.textContent = block === 'no_crystals' ? 'Не хватает кристаллов.' : 'Не хватает ресурсов.';
+      msg.classList.add('bad');
+    } else if (block) {
+      msg.textContent = ERRORS[block] ?? block;
       msg.classList.add('bad');
     } else msg.textContent = `${d.size}×${d.size} клетки. Нажмите на карту, чтобы выбрать место.`;
-    if (this.confirmBtn) this.confirmBtn.disabled = !!err || noBuilder || !money;
+    if (this.confirmBtn) this.confirmBtn.disabled = !!err || !!block;
     this.map.wake();
   }
 
   private confirmBuild(): void {
     if (this.mode.kind !== 'build') return;
-    const { t, cx, cy } = this.mode;
-    const r = this.store.act({ type: 'build', t, x: cx, y: cy });
+    const { t, cx, cy, moveId } = this.mode;
+    const r = moveId !== undefined ? this.store.act({ type: 'move', id: moveId, x: cx, y: cy }) : this.store.act({ type: 'build', t, x: cx, y: cy });
     if (!r.ok) {
       this.shell.toast(ERRORS[r.error] ?? r.error, true);
       return;
     }
     haptic.ok();
-    this.shell.toast(`${BUILDINGS[t].name}: стройка началась`);
+    const instant = BUILDINGS[t].category === 'decor' || t === 'builder';
+    this.shell.toast(moveId !== undefined ? `${BUILDINGS[t].name}: на новом месте` : instant ? `${BUILDINGS[t].name}: готово` : `${BUILDINGS[t].name}: стройка началась`);
     this.endMode();
   }
 
@@ -680,10 +694,10 @@ export class TerriaGame implements Game {
     const has = (t: BuildingType): boolean => c.buildings.some((b) => b.t === t);
     const start = Math.round(m.start.w * m.start.h);
     const steps: [string, boolean][] = [
-      ['Построить жилой квартал', has('house')],
-      ['Поставить лесопилку', has('sawmill')],
-      ['Расширить землю', c.ownedCount > start + 4],
+      ['Построить жилой дом', has('house')],
+      ['Заложить шахту', has('mine')],
       ['Заложить ферму', has('farm')],
+      ['Расширить землю', c.ownedCount > start + 4],
     ];
     const key = steps.map((s) => (s[1] ? 1 : 0)).join('');
     if (list.dataset.key === key) return;
@@ -704,7 +718,7 @@ export class TerriaGame implements Game {
       window.setTimeout(() => {
         this.shell.guide.hidden = true;
       }, 2500);
-      this.shell.toast('Город заработал. Дальше — ратуша 2 уровня и биржа.');
+      this.shell.toast('Деревня заработала. Дальше — ратуша 2 уровня, казна и почта.');
     }
   }
 

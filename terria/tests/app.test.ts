@@ -63,17 +63,20 @@ describe.skipIf(!haveMasks)('store', () => {
     const store = new Store(new Api(server, true));
     await store.refresh();
     const c = store.city!;
-    const p = freeSpot(c, store.mask!, 'sawmill');
-    expect(store.act({ type: 'build', t: 'sawmill', ...p }).ok).toBe(true);
+    // town hall + the free builder hut
+    expect(c.buildings.length).toBe(2);
+    const p = freeSpot(c, store.mask!, 'mine');
+    expect(store.act({ type: 'build', t: 'mine', ...p }).ok).toBe(true);
     // the prediction already shows it
-    expect(store.city!.buildings.length).toBe(2);
-    const q = freeSpot(store.city!, store.mask!, 'quarry');
-    expect(store.act({ type: 'build', t: 'quarry', ...q }).ok).toBe(true);
+    expect(store.city!.buildings.length).toBe(3);
+    // a decoration needs no builder
+    const q = freeSpot(store.city!, store.mask!, 'bench');
+    expect(store.act({ type: 'build', t: 'bench', ...q }).ok).toBe(true);
     await store.flush();
     expect(server.calls.length).toBe(1);
     expect(server.calls[0].actions.length).toBe(2);
-    expect(store.city!.buildings.length).toBe(3);
-    expect(server.city.buildings.length).toBe(3);
+    expect(store.city!.buildings.length).toBe(4);
+    expect(server.city.buildings.length).toBe(4);
   });
 
   it('refuses what the rules refuse without calling the server', async () => {
@@ -91,13 +94,13 @@ describe.skipIf(!haveMasks)('store', () => {
     const store = new Store(new Api(server, true));
     await store.refresh();
     server.failNext = 1;
-    const p = freeSpot(store.city!, store.mask!, 'sawmill');
-    store.act({ type: 'build', t: 'sawmill', ...p });
+    const p = freeSpot(store.city!, store.mask!, 'mine');
+    store.act({ type: 'build', t: 'mine', ...p });
     await store.flush(); // first attempt fails, a retry is scheduled
     await new Promise((r) => setTimeout(r, 1700));
     expect(server.calls.length).toBe(2);
     expect(server.calls[0].op).toBe(server.calls[1].op);
-    expect(server.city.buildings.filter((b) => b.t === 'sawmill').length).toBe(1);
+    expect(server.city.buildings.filter((b) => b.t === 'mine').length).toBe(1);
     expect(store.pending).toBe(false);
   });
 });

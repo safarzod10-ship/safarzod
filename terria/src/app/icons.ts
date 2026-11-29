@@ -13,9 +13,6 @@ export const RES_SVG: Record<Res | 'crystals' | 'pop', string> = {
   pop: svg('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.6 14.3c.5-.2 1-.3 1.5-.3 2.1 0 3.8 1.4 4.3 4"/>', 'ic-pop'),
   wood: svg('<rect x="3" y="7" width="15" height="10" rx="5" transform="rotate(-12 10 12)"/><ellipse cx="17.3" cy="10.4" rx="2.6" ry="4.9" transform="rotate(-12 17.3 10.4)"/><path d="M16.9 9.2c.9 0 1.3.7 1.2 1.6"/>', 'ic-wood'),
   stone: svg('<path d="M4 16.5 6.5 9l5-3.5 6 2 2.5 6-3 4.5H7.5z"/><path d="M6.5 9 11 12l6.5-4.5M11 12l-1 6"/>', 'ic-stone'),
-  iron: svg('<path d="M3 15.5 6 10h12l3 5.5z"/><path d="M6 10l2-3h8l2 3"/><path d="M3 15.5V17h18v-1.5"/>', 'ic-iron'),
-  food: svg('<path d="M12 21V9"/><path d="M12 9c-2.6-.3-3.8-2-3.8-4.8 2.6.3 3.8 2 3.8 4.8zm0 0c2.6-.3 3.8-2 3.8-4.8-2.6.3-3.8 2-3.8 4.8z"/><path d="M12 14c-2.6-.3-3.8-2-3.8-4.8 2.6.3 3.8 2 3.8 4.8zm0 0c2.6-.3 3.8-2 3.8-4.8-2.6.3-3.8 2-3.8 4.8z"/>', 'ic-food'),
-  goods: svg('<path d="M4 8.5 12 4.5l8 4v8l-8 4-8-4z"/><path d="m4 8.5 8 4 8-4M12 12.5v8"/><path d="m8 6.5 8 4"/>', 'ic-goods'),
 };
 
 export const NAV_SVG = {
@@ -36,6 +33,7 @@ export const UI_SVG = {
   check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   brush: svg('<path d="M14.5 4.5 19.5 9.5 11 18l-5-5z"/><path d="M6 13c-2 0-3 1.5-3 3.2 0 1.8-.5 2.8-1 3.3 3.3.4 6.5-.5 7-3.5"/>'),
   up: svg('<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>'),
+  move: svg('<path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
   trash: svg('<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>'),
   clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   hammer: svg('<path d="M13.5 6.5 17 3l4 4-3.5 3.5z"/><path d="M15 8.5 5 18.5a1.4 1.4 0 0 0 2 2l10-10"/>'),

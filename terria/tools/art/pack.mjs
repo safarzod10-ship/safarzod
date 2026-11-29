@@ -67,25 +67,39 @@ if (trees.length) {
   }
 }
 
-// shelf packing; trees first so they all land on page 0 (one particle texture)
-const order = [...trees, ...sprites.filter((s) => !s.tree).sort((a, b) => b.h - a.h)];
+// shelf packing; trees first so they all land on page 0 (one particle texture).
+// Then by tier of level, so the first page holds what a young village needs
+// (the game loads page 0 before it starts and the others in the background).
+const tier = (name) => {
+  const [t, l] = name.split(':');
+  if (t === 'site') return 0;
+  const n = Number(l) || 1;
+  return n <= 3 ? 0 : n <= 6 ? 1 : 2;
+};
+const order = [...trees, ...sprites.filter((s) => !s.tree).sort((a, b) => tier(a.name) - tier(b.name) || b.h - a.h)];
 const pages = [[]];
 let x = 0;
 let y = 0;
 let rowH = 0;
 const placed = {};
+const pageH = [];
+let placedTier = 0;
 for (const s of order) {
   if (x + s.w > PAGE) {
     x = 0;
     y += rowH + 2;
     rowH = 0;
   }
-  if (y + s.h > PAGE) {
+  // a new page when this one is full, and for the first sprite of tier 1 (page 0 = young villages)
+  const newTier = !s.tree && tier(s.name) > 0 && placedTier === 0;
+  if (y + s.h > PAGE || (newTier && pages[pages.length - 1].length)) {
+    pageH.push(y + rowH);
     pages.push([]);
     x = 0;
     y = 0;
     rowH = 0;
   }
+  if (!s.tree) placedTier = Math.max(placedTier, tier(s.name));
   pages[pages.length - 1].push({ input: s.png, left: x, top: y });
   placed[s.name] = { p: pages.length - 1, x, y, w: s.w, h: s.h, ax: +s.ax.toFixed(1), ay: +s.ay.toFixed(1), dw: +s.dw.toFixed(1), ...(s.pt ? { pt: s.pt } : {}) };
   x += s.w + 2;
@@ -93,9 +107,9 @@ for (const s of order) {
 }
 mkdirSync(outDir, { recursive: true });
 const files = [];
+pageH.push(y + rowH);
 for (let i = 0; i < pages.length; i++) {
-  const last = i === pages.length - 1;
-  const height = last ? Math.min(PAGE, 2 ** Math.ceil(Math.log2(y + rowH + 2))) : PAGE;
+  const height = Math.min(PAGE, 2 ** Math.ceil(Math.log2(pageH[i] + 2)));
   const file = `atlas-${i}.webp`;
   await sharp({ create: { width: PAGE, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite(pages[i])

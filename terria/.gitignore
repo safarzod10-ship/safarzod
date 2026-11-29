@@ -10,6 +10,10 @@ coverage/
 public/regions/
 .wrangler/
 
-# Blender renders (re-made by tools/blender/*.py); the cut sprites in art/blender/out are kept
+# Blender renders (re-made by tools/blender/*.py) and their cut sprites (tools/blender/cut.mjs);
+# the game uses only the packed atlas in public/models
 art/blender/render/
+art/blender/out/
 art/blender/clouds/
+# sprites sliced from the first hand-drawn catalogue (tools/art/catalog.mjs), no longer in the game
+art/catalog/out/

@@ -18,8 +18,8 @@ export interface Building {
 }
 
 export interface CityState {
-  /** Schema version of this object. */
-  v: 1;
+  /** Schema version of this object (CITY_VERSION; older ones go through migrateCity). */
+  v: number;
   regionId: number;
   name: string;
   res: Stock;
@@ -33,7 +33,8 @@ export interface CityState {
   ownedCount: number;
   buildings: Building[];
   nextId: number;
-  extraBuilders: number;
+  /** v1 only: builders bought for crystals before builder huts existed (migrated to huts). */
+  extraBuilders?: number;
   /** Epoch ms up to which the economy has been simulated. */
   tick: number;
   /** System-market sales today (quota) and crystal land bought today. */
@@ -75,7 +76,8 @@ export type Action =
   /** cells: indices into the region bbox (y * w + x) */
   | { type: 'land'; cells: number[]; pay: 'coins' | 'crystals' }
   | { type: 'rename'; name: string }
-  | { type: 'builder' };
+  /** move a finished building to another free spot (x, y: new top-left cell) */
+  | { type: 'move'; id: number; x: number; y: number };
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 

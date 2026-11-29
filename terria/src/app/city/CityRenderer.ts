@@ -58,7 +58,19 @@ export class CityRenderer {
   /** Rebuild land and buildings. */
   set(owned: Uint8Array, buildings: Building[], now: number): void {
     this.drawLand(owned);
-    this.buildingsList = buildings;
+    // (types this client does not know are skipped: an older or newer roster)
+    this.buildingsList = buildings.filter((b) => b.t in BUILDINGS);
+    this.placeSprites();
+    this.drawBars(now);
+  }
+
+  /** Re-pick every building picture (another atlas page has loaded). */
+  refreshSprites(): void {
+    this.placeSprites();
+  }
+
+  private placeSprites(): void {
+    const buildings = this.buildingsList;
     // back to front: in the isometric view depth grows with x + y of the lot centre
     const depth = (b: Building): number => b.x + b.y + BUILDINGS[b.t].size;
     const list = buildings.slice().sort((a, b) => depth(a) - depth(b) || a.x - b.x);
@@ -81,7 +93,6 @@ export class CityRenderer {
       this.atlas.apply(s, want[i].key, want[i].x, want[i].y);
     }
     this.updateSmoke();
-    this.drawBars(now);
   }
 
   /** Chimney tops of every finished building, on the screen plane. */

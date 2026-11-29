@@ -15,14 +15,13 @@ export function treasuryScreen(g: Game): Screen {
     const s = cityStats(c, g.store.mask);
     body.replaceChildren();
     const ul = h('ul', 't-rows', body);
-    row(ul, 'Монеты', `налоги, рынки, ратуша минус содержание`, perHour(s.income.net), num(c.res.coins));
+    row(ul, 'Монеты', `налоги, шахты, ратуша · казна ${num(s.cap.coins)}${c.res.coins >= s.cap.coins ? ' · полна' : ''}`, perHour(s.income.net), num(c.res.coins));
     row(ul, 'Кристаллы', 'за Telegram Stars в профиле', '', int(c.crystals));
     row(ul, 'Жители', `мест ${int(s.housing)} · настроение ${Math.round(s.happiness)}%`, '', int(c.pop));
     for (const r of GOODS) {
-      const net = s.prod[r] - s.use[r];
-      row(ul, RES_LABEL[r], `склад ${num(s.storage)}${c.res[r] >= s.storage ? ' · полон, добыча стоит' : ''}`, perHour(net), num(c.res[r]));
+      row(ul, RES_LABEL[r], `с ферм · склад ${num(s.cap[r])}${c.res[r] >= s.cap[r] ? ' · полон, ферма ждёт' : ''}`, perHour(s.prod[r]), num(c.res[r]));
     }
-    h('p', 't-note', body, 'Склад ограничивает только добычу: купленное на рынке поместится всегда. Пока вас нет, город работает до 12 часов.');
+    h('p', 't-note', body, 'Казна и склад ограничивают только добычу: купленное на рынке поместится всегда. Пока вас нет, деревня работает до 12 часов.');
     const r2 = h('div', 't-btnrow', body);
     btn(r2, 't-btn ghost', 'Город', () => g.openTab('city'));
     btn(r2, 't-btn', 'Рынок', () => g.openTab('market'));

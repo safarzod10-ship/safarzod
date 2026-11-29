@@ -1,4 +1,5 @@
 /** City endpoints: /api/me, /api/city, /api/city/actions, /api/world, /api/city/:id */
+import { BUILDINGS, type BuildingType } from '../src/game/config.ts';
 import { advance, applyBatch, cleanName, newCity } from '../src/game/rules.ts';
 import type { Action, CityResponse, MeResponse, PublicCity, WorldCitySummary } from '../src/game/types.ts';
 import type { TgUser } from './auth.ts';
@@ -73,7 +74,7 @@ export async function createCity(env: Env, req: Request, tg: TgUser, now: number
     stmts.push(
       env.DB.prepare(
         `INSERT INTO cities (region_id, user_id, name, th, pop, status, coins, wood, stone, iron, food, goods, data, ver, last_seen, created_at)
-         VALUES (?1, ?2, ?3, 1, ?4, 'active', ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12, ?12)`,
+         VALUES (?1, ?2, ?3, 1, ?4, 'active', ?5, ?6, ?7, 0, 0, 0, ?8, 0, ?9, ?9)`,
       ).bind(
         pick.id,
         user.id,
@@ -82,9 +83,6 @@ export async function createCity(env: Env, req: Request, tg: TgUser, now: number
         city.res.coins,
         city.res.wood,
         city.res.stone,
-        city.res.iron,
-        city.res.food,
-        city.res.goods,
         cityData(city),
         now,
       ),
@@ -152,6 +150,11 @@ export async function publicCity(env: Env, regionId: number, now: number): Promi
       .first<{ region_id: number; name: string; th: number; pop: number; status: 'active' | 'abandoned'; data: string; owner: string }>();
     if (!row) throw new ApiFail(404, 'not_found');
     const data = JSON.parse(row.data) as { buildings: PublicCity['buildings']; owned: string };
+    // a city of the first roster that has not been opened since: show what still exists
+    const renamed: Record<string, BuildingType> = { park: 'square', statue: 'monument' };
+    data.buildings = data.buildings
+      .map((b) => (renamed[b.t] ? { ...b, t: renamed[b.t] } : b))
+      .filter((b) => b.t in BUILDINGS);
     return {
       regionId: row.region_id,
       name: row.name,

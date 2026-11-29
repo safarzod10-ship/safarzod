@@ -81,23 +81,23 @@ async function main(): Promise<void> {
   // --- city, build, land, idempotency
   let a = await newPlayer(A, 'Альфа');
   const ma = mask(a.regionId);
-  const p = spot(a, ma, 'sawmill');
+  const p = spot(a, ma, 'farm');
   const op1 = op();
   const cells = edgeCells(a, ma, 3);
   let r = await call<CityResponse>(A, 'POST', '/api/city/actions', {
     op: op1,
     actions: [
-      { type: 'build', t: 'sawmill', ...p },
+      { type: 'build', t: 'farm', ...p },
       { type: 'land', cells, pay: 'coins' },
-      { type: 'build', t: 'sawmill', ...p },
+      { type: 'build', t: 'farm', ...p },
     ],
   });
   check(r.status === 200, 'actions accepted');
-  check(r.data.results?.[0].ok && r.data.results?.[1].ok, 'build sawmill + buy 3 cells ok');
-  check(r.data.results?.[2].ok === false && (r.data.results?.[2] as { error: string }).error === 'occupied', 'second build on the same spot rejected');
+  check(r.data.results?.[0].ok && r.data.results?.[1].ok, 'build a farm + buy 3 cells ok');
+  check(r.data.results?.[2].ok === false && (r.data.results?.[2] as { error: string }).error === 'too_many_buildings', 'a second farm is rejected at town hall 1');
   check(r.data.city.ownedCount === a.ownedCount + 3, 'owned cells +3');
   const coinsAfter = r.data.city.res.coins;
-  const again = await call<CityResponse>(A, 'POST', '/api/city/actions', { op: op1, actions: [{ type: 'build', t: 'sawmill', ...p }] });
+  const again = await call<CityResponse>(A, 'POST', '/api/city/actions', { op: op1, actions: [{ type: 'build', t: 'farm', ...p }] });
   check(again.status === 200 && again.data.results === undefined && again.data.city.res.coins === coinsAfter && again.data.city.buildings.length === r.data.city.buildings.length, 'repeated op is a no-op');
   const bad = await call<CityResponse>(A, 'POST', '/api/city/actions', { op: op(), actions: [{ type: 'land', cells: [0], pay: 'coins' }] });
   check(bad.status === 200 && bad.data.results?.[0].ok === false, 'buying a far / foreign cell rejected');
@@ -105,7 +105,8 @@ async function main(): Promise<void> {
   // production over time
   now += 3 * 3_600_000;
   const me = await call<MeResponse>(A, 'GET', '/api/me');
-  check(me.data.city!.buildings.find((b) => b.t === 'sawmill')?.lvl === 1, 'sawmill finished after 3 h');
+  check(me.data.city!.buildings.find((b) => b.t === 'farm')?.lvl === 1, 'farm finished after 3 h');
+  check(me.data.city!.buildings.some((b) => b.t === 'builder' && b.lvl === 1), 'the free builder hut stands');
   check(me.data.city!.res.wood > r.data.city.res.wood, 'wood produced');
 
   // --- system market
@@ -116,17 +117,18 @@ async function main(): Promise<void> {
   check(r.status === 200 && Math.abs(r.data.city.res.wood - (wood0 - 50)) < 1e-6, 'sold 50 wood to the system');
   r = await call<CityResponse>(A, 'POST', '/api/market/system', { op: op(), side: 'buy', res: 'stone', qty: 20 });
   check(r.status === 200, 'bought 20 stone from the system');
-  const tooMuch = await call<{ error: string }>(A, 'POST', '/api/market/system', { op: op(), side: 'sell', res: 'iron', qty: 10 });
-  check(tooMuch.status === 409 && tooMuch.data.error === 'no_goods', 'cannot sell iron you do not have');
+  const gone = await call<{ error: string }>(A, 'POST', '/api/market/system', { op: op(), side: 'sell', res: 'iron', qty: 10 });
+  check(gone.status === 400, 'iron is not traded any more');
   m = await call<MarketResponse>(A, 'GET', '/api/market');
-  check(m.data.quota.wood === 250, `system quota left 250 (got ${m.data.quota.wood})`);
+  check(m.data.quota.wood === 350, `system quota left 350 (got ${m.data.quota.wood})`);
 
   // --- exchange
   const locked = await call<{ error: string }>(A, 'POST', '/api/market/orders', { op: op(), side: 'buy', res: 'wood', qty: 100, total: 50 });
-  check(locked.status === 403 && locked.data.error === 'exchange_locked', 'exchange locked at town hall 1');
+  check(locked.status === 403 && locked.data.error === 'exchange_locked', 'exchange locked without a post');
   let b = await newPlayer(B, 'Бета');
-  // skip a few days of play: town hall 2 for both
-  sql(`UPDATE cities SET th = 2, data = json_set(data, '$.th', 2), ver = ver + 1 WHERE user_id IN (${A}, ${B})`);
+  // skip a few days of play: town hall 2 and a post for both
+  const post = JSON.stringify({ id: 999, t: 'post', x: 0, y: 0, lvl: 1, until: 0 });
+  sql(`UPDATE cities SET th = 2, data = json_insert(json_set(data, '$.th', 2), '$.buildings[#]', json('${post}')), ver = ver + 1 WHERE user_id IN (${A}, ${B})`);
   const aCoins = (await call<MeResponse>(A, 'GET', '/api/me')).data.city!.res.coins;
   const created = await call<CityResponse & { order?: Order }>(A, 'POST', '/api/market/orders', { op: op(), side: 'buy', res: 'wood', qty: 100, total: 50 });
   check(created.status === 200 && created.data.order?.id, `A: buy order "100 wood for 50 coins" #${created.data.order?.id}`);
@@ -187,6 +189,20 @@ async function main(): Promise<void> {
   const back = await call<MeResponse>(A, 'GET', '/api/me');
   check(back.status === 200 && back.data.city!.buildings.length >= 2, 'A came back: city intact');
   w = await call<{ cities: { r: number; s: string }[] }>(A, 'GET', '/api/world');
+
+  // --- a city of the first roster is brought up to date on load
+  const old = JSON.stringify({ id: 998, t: 'sawmill', x: 0, y: 0, lvl: 2, until: 0 });
+  sql(
+    `UPDATE cities SET iron = 40, data = json_insert(json_set(data, '$.v', 1, '$.extraBuilders', 1), '$.buildings[#]', json('${old}')), ver = ver + 1 WHERE user_id = ${A}`,
+  );
+  const coinsBefore = (await call<MeResponse>(B, 'GET', `/api/me`)).status; // (B only to keep the clock)
+  void coinsBefore;
+  const mig = (await call<MeResponse>(A, 'GET', '/api/me')).data.city!;
+  check(mig.v === 2 && !mig.buildings.some((x) => (x.t as string) === 'sawmill'), 'old city migrated: sawmill gone');
+  check(mig.buildings.filter((x) => x.t === 'builder').length === 2, 'the bought builder became a second hut');
+  check(Object.keys(mig.res).sort().join() === 'coins,stone,wood', 'only coins, wood and stone left');
+  const saved = await call<CityResponse>(A, 'POST', '/api/city/actions', { op: op(), actions: [{ type: 'rename', name: 'Альфа' }] });
+  check(saved.status === 200 && saved.data.city.v === 2 && Math.abs(saved.data.city.res.coins - mig.res.coins) < 1, 'migration saved once, refund not doubled');
 
   // --- public views
   const world = await call<{ cities: { r: number }[] }>(A, 'GET', '/api/world');

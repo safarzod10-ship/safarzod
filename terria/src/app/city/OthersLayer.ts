@@ -102,6 +102,11 @@ export class OthersLayer {
     return best;
   }
 
+  /** Another atlas page has loaded: neighbours may now show their higher levels. */
+  refreshSprites(): void {
+    for (const d of this.detailed.values()) d.r.refreshSprites();
+  }
+
   /** Detailed neighbour cities intersecting a view rectangle. */
   clearings(): { x: number; y: number; width: number; height: number }[] {
     const out = [];

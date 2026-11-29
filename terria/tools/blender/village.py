@@ -1160,6 +1160,73 @@ def deco(B, kind):
         fb(B, 9.0, -9.0, 3.0, 3.0, seed=42)
 
 
+# ============================================================================
+# construction site (1x1 .. 4x4): what stands on a lot while the first level is built
+# ============================================================================
+def site(B, cells):
+    from parts import bar
+    half = cells * 8.0 - 1.5
+    f = half * 0.56  # half-width of the timber frame
+    yard(B, 'earth', -half * 0.95, half * 0.95, -half * 0.95, half * 0.9, r=1.8)
+    # stone footing under the frame
+    t = 0.8 if cells > 1 else 0.6
+    for (cx, cy, sx, sy) in ((0, -f, 2 * f + t, t), (0, f, 2 * f + t, t), (-f, 0, t, 2 * f - t), (f, 0, t, 2 * f - t)):
+        B.p('stone').box((sx, sy, 0.7), (cx, cy, G + 0.35), rnd=0.3)
+    z0 = G + 0.7
+    wall = 2.6 + cells * 0.9
+    # the timber frame: posts, sill and top plates, braces
+    n = max(2, int(round(2 * f / 2.6)))
+    for i in range(n + 1):
+        x = -f + 2 * f * i / n
+        for y in (-f, f):
+            B.p('timber').box((0.32, 0.32, wall), (x, y, z0 + wall / 2))
+        for yy in (-f, f):
+            B.p('timber').box((0.32, 0.32, wall), (yy, x, z0 + wall / 2))
+    for y in (-f, f):
+        B.p('timber').box((2 * f + 0.4, 0.34, 0.34), (0, y, z0 + wall))
+        B.p('timber').box((0.34, 2 * f + 0.4, 0.34), (y, 0, z0 + wall))
+    for i in range(n):
+        xa, xb = -f + 2 * f * i / n, -f + 2 * f * (i + 1) / n
+        if i % 2 == 0:
+            bar(B.p('timber'), (xa, f, z0 + 0.2), (xb, f, z0 + wall - 0.2), 0.22)
+            bar(B.p('timber'), (-f, xa, z0 + 0.2), (-f, xb, z0 + wall - 0.2), 0.22)
+    # walls half built: planks on the left, stone courses on the front corner
+    for k in range(int(wall * 0.55 / 0.32)):
+        B.p('planks').box((0.14, 2 * f * 0.7, 0.3), (-f - 0.12, -f * 0.3, z0 + 0.16 + k * 0.32))
+    for k in range(3 if cells > 1 else 2):
+        B.p('stone').box((2 * f * (0.62 - k * 0.12), 0.6, 0.55), (-f * (0.38 + k * 0.12), -f, z0 + 0.28 + k * 0.56), rnd=0.25)
+    # roof trusses (bigger lots)
+    if cells >= 2:
+        rise = f * 0.7
+        for i in range(0, n + 1, 2 if n > 3 else 1):
+            x = -f + 2 * f * i / n
+            bar(B.p('timber'), (x, -f, z0 + wall), (x, 0, z0 + wall + rise), 0.26)
+            bar(B.p('timber'), (x, f, z0 + wall), (x, 0, z0 + wall + rise), 0.26)
+        B.p('timber').box((2 * f + 0.4, 0.3, 0.3), (0, 0, z0 + wall + rise))
+    # scaffolding along the back with a plank deck and a ladder
+    sc = f + 1.4
+    for x in [(-f + 2 * f * i / 3) for i in range(4)]:
+        B.p('timber').box((0.18, 0.18, wall + 1.2), (x, sc, G + (wall + 1.2) / 2))
+    for zz in (wall * 0.5, wall):
+        for i in range(int(2 * f / 0.6)):
+            B.p('planks').box((0.55, 1.1, 0.09), (-f + 0.3 + i * 0.6, sc - 0.55, z0 + zz))
+    for side in (-0.3, 0.3):
+        B.p('timber').box((0.1, 0.1, wall + 1.0), (f + 0.9 + side, sc - 0.4, G + (wall + 1.0) / 2), (math.radians(-10), 0, 0))
+    # building materials in front, sized with the lot
+    k = 0.6 + cells * 0.12
+    for j in range(3 + cells):
+        B.p('planks').box((3.6 * k, 0.5 * k, 0.16), (-f * 0.5, -f - 2.6 * k, G + 0.1 + j * 0.17), (0, 0, B.p('planks').rng.uniform(-0.06, 0.06)))
+    stone_stack(B, f * 0.5, -f - 2.4 * k, nx=2, ny=2, nz=2 if cells > 1 else 1, s=0.9 * k + 0.2)
+    if cells >= 2:
+        wood_stack(B, f + 2.4, -f * 0.3, n=3, length=3.2)
+        barrels(B, [(-f - 2.0, f * 0.3)])
+        figure(B, -f * 0.05, -f - 3.6, h=2.0, face=(0.4, -1.0))
+    if cells >= 3:
+        crates(B, [(-f - 2.2, -f * 0.5, 1.2), (-f - 2.3, -f * 0.5 + 1.5, 0.9)])
+        figure(B, f + 2.6, f * 0.4, h=2.0, face=(-1.0, -0.3))
+        crane(B, -f - 1.6, f + 1.6, h=wall + f * 0.7 + 3.0, reach=4.0)
+
+
 DECOS = ['square', 'fountain', 'monument', 'flowerbed', 'bench', 'lamp', 'gazebo']
 DECO_CELLS = {'square': 2, 'fountain': 2, 'monument': 2, 'flowerbed': 1, 'bench': 1, 'lamp': 1, 'gazebo': 2}
 
@@ -1176,6 +1243,9 @@ TYPES = {
     'school': (school, 3, 6, 7.0),
     'post': (post, 2, 5, 6.0),
 }
+for _n in (1, 2, 3, 4):
+    # sites: the level number is the lot size in cells
+    TYPES[f'site{_n}'] = ((lambda n: (lambda B, L: site(B, n)))(_n), _n, 1, 2.5 if _n == 1 else 3.5)
 for _d in DECOS:
     TYPES[_d] = ((lambda name: (lambda B, L: deco(B, name)))(_d), DECO_CELLS[_d], 1, 4.0 if DECO_CELLS[_d] == 2 else 2.0)
 

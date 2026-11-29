@@ -15,6 +15,7 @@ export class Ghost {
   private readonly frame = new Graphics();
   private readonly atlas: BuildingAtlas;
   private type: BuildingType | null = null;
+  private lvl = 1;
 
   constructor(atlas: BuildingAtlas, overlay: Container) {
     this.atlas = atlas;
@@ -25,8 +26,9 @@ export class Ghost {
     overlay.addChild(this.container);
   }
 
-  show(t: BuildingType): void {
+  show(t: BuildingType, lvl = 1): void {
     this.type = t;
+    this.lvl = Math.max(1, lvl);
     this.container.visible = true;
   }
 
@@ -41,7 +43,7 @@ export class Ghost {
     const s = BUILDINGS[this.type].size * CELL_M;
     const x = cx * CELL_M;
     const y = cy * CELL_M;
-    this.atlas.apply(this.sprite, this.atlas.key(this.type, 1), x + s / 2, y + s / 2);
+    this.atlas.apply(this.sprite, this.atlas.key(this.type, this.lvl), x + s / 2, y + s / 2);
     this.sprite.tint = valid ? 0xffffff : 0xffb4a8;
     const lw = 2 / scale;
     const col = valid ? 0x2f9a77 : 0xc0442e;

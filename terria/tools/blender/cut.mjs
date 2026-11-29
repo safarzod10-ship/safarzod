@@ -1,7 +1,7 @@
 /**
  * Blender renders -> sprites for the atlas packer.
  *
- *   node tools/blender/cut.mjs <renderDir=art/blender/render> <outDir=art/blender/out>
+ *   node tools/blender/cut.mjs <outDir=art/blender/out> <renderDir...=art/blender/render/{th,village,site}>
  *
  * For every `<type>_<level>.png` with its `<type>_<level>.json` (written by
  * the Blender scripts: lot anchor, lot diamond width, named points) the
@@ -15,14 +15,17 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const src = resolve(ROOT, process.argv[2] ?? 'art/blender/render');
-const out = resolve(ROOT, process.argv[3] ?? 'art/blender/out');
+const out = resolve(ROOT, process.argv[2] ?? 'art/blender/out');
+const srcs = (process.argv.length > 3 ? process.argv.slice(3) : ['art/blender/render/th', 'art/blender/render/village', 'art/blender/render/site']).map((d) =>
+  resolve(ROOT, d),
+);
 const PAD = 2;
 /** Faint alpha below this (sky occlusion caught far from the building) is dropped. */
 const MIN_ALPHA = 10;
 mkdirSync(out, { recursive: true });
 
 const sprites = [];
+for (const src of srcs)
 for (const f of readdirSync(src).filter((n) => /^[a-z]+_\d+\.png$/.test(n)).sort()) {
   const base = f.slice(0, -4);
   const meta = JSON.parse(readFileSync(join(src, base + '.json'), 'utf8'));
