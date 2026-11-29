@@ -1,0 +1,552 @@
+{
+ "title": "Красные следы",
+ "format": "detective",
+ "hook": "ЧЬИ ЭТО СЛЕДЫ? 🕵️",
+ "outro": "ПОНЯЛ, ЧЬИ СЛЕДЫ?",
+ "music": "mystery",
+ "location": "home",
+ "time": "day",
+ "highlight": [
+  "СЛЕДЫ",
+  "КРАСНОЙ",
+  "КРАСКОЙ",
+  "ДОЖДЁМ",
+  "КОМНАТЕ",
+  "МАЛЕНЬКИЕ",
+  "ПЯТЬ",
+  "ЗАБОРА",
+  "СЮРПРИЗ",
+  "ВМЕСТЕ"
+ ],
+ "cast": {
+  "mom": {
+   "preset": "mom",
+   "pos": [
+    7.6,
+    1.6
+   ],
+   "label": null
+  },
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    -4.4,
+    -2.6
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -1,
+    -2.8
+   ],
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    2.4,
+    -2.4
+   ],
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -11.0,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -9.75,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -8.5,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -7.25,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -6.0,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -4.75,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -3.5,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -2.25,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    -1.0,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    0.25,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    1.5,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    2.75,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    4.0,
+    0.24,
+    0.85
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.55,
+    0.05,
+    0.85
+   ],
+   "color": "#d0202a",
+   "pos": [
+    5.25,
+    0.24,
+    1.55
+   ],
+   "ry": 1.57,
+   "from": 0,
+   "to": 9,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.25,
+    1.4,
+    0.25
+   ],
+   "color": "#c0392b",
+   "holder": "dad",
+   "from": 1,
+   "to": 1
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.15,
+    0.8,
+    0.15
+   ],
+   "color": "#c0392b",
+   "holder": "kid",
+   "from": 8,
+   "to": 9
+  }
+ ],
+ "lines": [
+  {
+   "text": "Мама вернулась домой и ахнула: по всему ковру красные следы!",
+   "emotion": "mystery",
+   "cam": "wide",
+   "boom": true,
+   "acts": {
+    "mom": {
+     "faceTo": [
+      0,
+      1.2
+     ],
+     "face": "shock",
+     "pose": "shock"
+    },
+    "dad": {
+     "faceTo": "cam",
+     "face": "neutral"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "neutral"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Первым папа: я весь день красил забор красной краской. Но в дом не заходил.",
+   "emotion": "calm",
+   "cam": "close:dad",
+   "acts": {
+    "dad": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "give",
+     "label": {
+      "text": "ПАПА",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Следом Лиза: я гуляла под дождём, но вытерла ноги.",
+   "emotion": "calm",
+   "cam": "close:liza",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "neutral",
+     "pose": "shrug",
+     "label": {
+      "text": "ЛИЗА",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Третьим малыш Даня: я играл в своей комнате!",
+   "emotion": "calm",
+   "cam": "close:kid",
+   "acts": {
+    "kid": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "shrug",
+     "label": {
+      "text": "ДАНЯ",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Взгляни на следы внимательно. Они красные и очень маленькие.",
+   "emotion": "mystery",
+   "cam": "top",
+   "whoosh": true,
+   "acts": {
+    "mom": {
+     "pose": "point",
+     "face": "think"
+    }
+   }
+  },
+  {
+   "text": "Чьи это следы? Подумай пять секунд.",
+   "emotion": "excited",
+   "cam": "wide:dad,liza,kid",
+   "gap": 3.2,
+   "acts": {
+    "mom": {
+     "pose": "idle"
+    },
+    "dad": {
+     "faceTo": "cam",
+     "label": {
+      "text": "1",
+      "color": "#ffffff",
+      "pop": true
+     }
+    },
+    "liza": {
+     "faceTo": "cam",
+     "label": {
+      "text": "2",
+      "color": "#ffffff",
+      "pop": true
+     }
+    },
+    "kid": {
+     "faceTo": "cam",
+     "label": {
+      "text": "3",
+      "color": "#ffffff",
+      "pop": true
+     }
+    }
+   }
+  },
+  {
+   "text": "Правильно! Это Даня. Красная краска только у папиного забора, а такие маленькие ноги только у Дани.",
+   "emotion": "surprise",
+   "cam": "close:kid",
+   "flash": true,
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "kid": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock",
+     "label": {
+      "text": "ЭТО ОН!",
+      "color": "#7dff8a",
+      "pop": true
+     }
+    }
+   }
+  },
+  {
+   "text": "Малыш признался: я хотел помочь папе покрасить забор. Это был сюрприз!",
+   "emotion": "warm",
+   "cam": "medium:kid",
+   "acts": {
+    "kid": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "shrug",
+     "label": null
+    },
+    "dad": {
+     "label": null
+    },
+    "liza": {
+     "label": null
+    }
+   }
+  },
+  {
+   "text": "Папа рассмеялся и подарил ему маленькую кисточку. Теперь они красят вместе.",
+   "emotion": "warm",
+   "cam": "two:dad:kid",
+   "chime": true,
+   "acts": {
+    "dad": {
+     "pos": [
+      -1.2,
+      -1.2
+     ],
+     "faceTo": "kid",
+     "face": "laugh",
+     "pose": "give"
+    },
+    "kid": {
+     "pos": [
+      1.4,
+      -0.8
+     ],
+     "faceTo": "dad",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "mom": {
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Сразу понял, чьи следы? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "dad": {
+     "faceTo": "cam",
+     "pose": "wave",
+     "face": "joy"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "pose": "cheer"
+    },
+    "mom": {
+     "faceTo": "cam",
+     "pose": "wave",
+     "face": "joy"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "pose": "cheer",
+     "face": "joy"
+    }
+   }
+  }
+ ]
+}
