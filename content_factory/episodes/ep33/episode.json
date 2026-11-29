@@ -1,0 +1,357 @@
+{
+ "title": "Ночная музыка",
+ "format": "mystery-night",
+ "hook": "КТО ИГРАЕТ НОЧЬЮ В ПАРКЕ? 😨",
+ "outro": "А ТЫ СЛЫШАЛ МУЗЫКУ НОЧЬЮ?",
+ "music": "warm",
+ "location": "park",
+ "time": "night",
+ "labels": false,
+ "highlight": [
+  "МУЗЫКА",
+  "ГРУСТНАЯ",
+  "ФОНАРИК",
+  "КУСТАМИ",
+  "ГИТАРОЙ",
+  "ВНУЧКА",
+  "НОЧАМ",
+  "ВМЕСТЕ",
+  "ВСТАЛ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    -6,
+    3
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -8.6,
+    3.4
+   ],
+   "label": null
+  },
+  "grandpa": {
+   "preset": "dad",
+   "look": {
+    "hair": 14079702,
+    "beard": 14079702,
+    "shirt": "#8a5a3a",
+    "pants": 4210752
+   },
+   "pos": [
+    10,
+    -3.1
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "look": {
+    "shirt": "#ff7ab6",
+    "hairStyle": "long",
+    "hair": 6955034
+   },
+   "pos": [
+    2,
+    2
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    1.8,
+    0.35
+   ],
+   "color": "#a0602a",
+   "holder": "grandpa",
+   "from": 4,
+   "to": 10
+  },
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.5,
+    0.9
+   ],
+   "color": "#fff3a0",
+   "holder": "timur",
+   "from": 2,
+   "to": 3
+  },
+  {
+   "shape": "letter",
+   "size": [
+    1.0,
+    1.2,
+    0.05
+   ],
+   "color": "#ffffff",
+   "holder": "liza",
+   "from": 7,
+   "to": 7
+  }
+ ],
+ "lines": [
+  {
+   "text": "Каждую ночь из парка доносилась странная музыка.",
+   "emotion": "mystery",
+   "cam": "wide:timur,liza",
+   "boom": true,
+   "acts": {
+    "timur": {
+     "faceTo": [
+      10,
+      -3
+     ],
+     "face": "shock"
+    },
+    "liza": {
+     "faceTo": [
+      10,
+      -3
+     ],
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Тихая и немного грустная. Кто может играть в такое время?",
+   "emotion": "mystery",
+   "cam": "two:liza:timur",
+   "acts": {
+    "liza": {
+     "faceTo": "timur",
+     "face": "think",
+     "pose": "think"
+    },
+    "timur": {
+     "faceTo": "liza",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Взяли мы фонарик и пошли на звук.",
+   "emotion": "calm",
+   "cam": "wide:timur,liza",
+   "acts": {
+    "timur": {
+     "moveTo": [
+      4.4,
+      0.4
+     ],
+     "walkTime": 3.2,
+     "face": "neutral",
+     "pose": "give"
+    },
+    "liza": {
+     "moveTo": [
+      2,
+      1.2
+     ],
+     "walkTime": 3.2,
+     "delay": 0.3,
+     "face": "shock",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Ближе, ещё ближе... Музыка играла прямо за кустами!",
+   "emotion": "excited",
+   "cam": "wide:timur,liza",
+   "shake": true,
+   "acts": {
+    "timur": {
+     "faceTo": [
+      10,
+      -3
+     ],
+     "face": "shock",
+     "pose": "give"
+    },
+    "liza": {
+     "faceTo": [
+      10,
+      -3
+     ],
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Старенький дедушка сидел там с гитарой.",
+   "emotion": "surprise",
+   "cam": "medium:grandpa",
+   "flash": true,
+   "acts": {
+    "grandpa": {
+     "show": true,
+     "faceTo": [
+      10,
+      10
+     ],
+     "pose": "sit",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Внучка выступает на концерте, сказал он. Я хочу сыграть вместе с ней.",
+   "emotion": "sad",
+   "cam": "medium:grandpa",
+   "pitch": -2,
+   "acts": {
+    "grandpa": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "sit"
+    }
+   }
+  },
+  {
+   "text": "Днём стесняюсь соседей. Вот и учусь по ночам.",
+   "emotion": "sad",
+   "cam": "medium:grandpa",
+   "pitch": -2,
+   "acts": {
+    "grandpa": {
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sit"
+    }
+   }
+  },
+  {
+   "text": "Ноты достала Лиза: я тоже играю. Давайте учиться вместе!",
+   "emotion": "warm",
+   "cam": "two:grandpa:liza",
+   "acts": {
+    "liza": {
+     "pos": [
+      8,
+      -0.6
+     ],
+     "faceTo": "grandpa",
+     "face": "joy",
+     "pose": "give"
+    },
+    "timur": {
+     "pos": [
+      14,
+      -1.6
+     ],
+     "faceTo": "grandpa",
+     "face": "smile",
+     "pose": "idle"
+    },
+    "grandpa": {
+     "faceTo": "liza",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Целую неделю мы приходили к дедушке каждый вечер.",
+   "emotion": "warm",
+   "cam": "wide:grandpa,liza,timur",
+   "chime": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "timur": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "grandpa": {
+     "faceTo": "cam",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Концерт удался: дедушка с внучкой сыграли так, что весь зал встал.",
+   "emotion": "warm",
+   "cam": "wide:grandpa,kid",
+   "location": "school",
+   "time": "day",
+   "chime": true,
+   "acts": {
+    "grandpa": {
+     "pos": [
+      0,
+      0
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "give"
+    },
+    "kid": {
+     "show": true,
+     "pos": [
+      2.6,
+      0.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "liza": {
+     "pos": [
+      -4,
+      3.6
+     ],
+     "faceTo": "grandpa",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "timur": {
+     "pos": [
+      5.6,
+      3.6
+     ],
+     "faceTo": "grandpa",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Слышал ты музыку по ночам? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "grandpa": {
+     "pose": "wave"
+    },
+    "kid": {
+     "pose": "wave"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "pose": "wave"
+    },
+    "timur": {
+     "faceTo": "cam",
+     "pose": "cheer"
+    }
+   }
+  }
+ ]
+}
