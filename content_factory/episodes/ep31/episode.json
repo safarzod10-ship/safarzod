@@ -1,0 +1,521 @@
+{
+ "title": "Тайный садовник",
+ "format": "detective",
+ "hook": "КТО ЭТОТ ТАЙНЫЙ САДОВНИК? 🕵️",
+ "outro": "ПОНЯЛ, КТО САДОВНИК?",
+ "music": "mystery",
+ "location": "school",
+ "time": "day",
+ "highlight": [
+  "ЦВЕТЫ",
+  "ТАЙНО",
+  "ДЕВЯТОГО",
+  "ВОСЕМЬ",
+  "ВОСЬМОГО",
+  "ПЯТНАДЦАТИ",
+  "ПЯТЬ",
+  "РАНО",
+  "ПРАЗДНИКУ",
+  "РАСЦВЕЛА"
+ ],
+ "cast": {
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -3,
+    2.2
+   ],
+   "label": null
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    0.4,
+    2.6
+   ],
+   "label": null
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    3.8,
+    2.2
+   ],
+   "label": null
+  },
+  "guard": {
+   "preset": "guard",
+   "pos": [
+    8.4,
+    0.4
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "teacher": {
+   "preset": "teacher",
+   "pos": [
+    6.6,
+    1.4
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    -4.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#ff5a7a",
+   "pos": [
+    -4.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    -2.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#ffd23f",
+   "pos": [
+    -2.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    -0.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#b07aff",
+   "pos": [
+    -0.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    1.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#ff7a1a",
+   "pos": [
+    1.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    3.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#ff5a7a",
+   "pos": [
+    3.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    5.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#ffd23f",
+   "pos": [
+    5.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    1.8,
+    0.35
+   ],
+   "color": "#3f9a35",
+   "pos": [
+    7.5,
+    0.9,
+    -3.6
+   ],
+   "from": 0,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#b07aff",
+   "pos": [
+    7.5,
+    2.1,
+    -3.6
+   ],
+   "from": 8,
+   "to": 9
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.6,
+    0.5
+   ],
+   "color": "#3a9ad0",
+   "holder": "artem",
+   "from": 6,
+   "to": 7
+  }
+ ],
+ "lines": [
+  {
+   "text": "Каждое утро цветы у школы кто-то поливал. Тайно.",
+   "emotion": "mystery",
+   "cam": "top",
+   "boom": true,
+   "acts": {
+    "liza": {
+     "faceTo": [
+      2,
+      -3.6
+     ],
+     "face": "think"
+    },
+    "max": {
+     "faceTo": [
+      2,
+      -3.6
+     ],
+     "face": "think"
+    },
+    "artem": {
+     "faceTo": [
+      2,
+      -3.6
+     ],
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Первой ответила Лиза: я прихожу в половине девятого.",
+   "emotion": "calm",
+   "cam": "close:liza",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "neutral",
+     "pose": "shrug",
+     "label": {
+      "text": "ЛИЗА",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Следом Макс: а я ровно в восемь.",
+   "emotion": "calm",
+   "cam": "close:max",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "smug",
+     "label": {
+      "text": "МАКС",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Третьим Артём: я в половине восьмого, но цветы не трогал.",
+   "emotion": "calm",
+   "cam": "close:artem",
+   "acts": {
+    "artem": {
+     "faceTo": "cam",
+     "face": "neutral",
+     "pose": "shrug",
+     "label": {
+      "text": "АРТЁМ",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Вспомнил сторож: цветы полили без пятнадцати восемь.",
+   "emotion": "mystery",
+   "cam": "medium:guard",
+   "whoosh": true,
+   "acts": {
+    "guard": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Кто тайный садовник? Подумай пять секунд.",
+   "emotion": "excited",
+   "cam": "wide:liza,max,artem",
+   "gap": 3.2,
+   "acts": {
+    "guard": {
+     "hide": true
+    },
+    "liza": {
+     "faceTo": "cam",
+     "label": {
+      "text": "1",
+      "color": "#ffffff",
+      "pop": true
+     }
+    },
+    "max": {
+     "faceTo": "cam",
+     "label": {
+      "text": "2",
+      "color": "#ffffff",
+      "pop": true
+     }
+    },
+    "artem": {
+     "faceTo": "cam",
+     "label": {
+      "text": "3",
+      "color": "#ffffff",
+      "pop": true
+     }
+    }
+   }
+  },
+  {
+   "text": "Правильно! Это Артём. Только он был в школе так рано.",
+   "emotion": "surprise",
+   "cam": "close:artem",
+   "flash": true,
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "artem": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "give",
+     "label": {
+      "text": "ЭТО ОН!",
+      "color": "#7dff8a",
+      "pop": true
+     }
+    }
+   }
+  },
+  {
+   "text": "Тихо улыбнулся Артём: у учительницы скоро день рождения. Пусть цветы распустятся к празднику.",
+   "emotion": "warm",
+   "cam": "medium:artem",
+   "acts": {
+    "artem": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "give",
+     "label": null
+    },
+    "liza": {
+     "label": null,
+     "face": "smile"
+    },
+    "max": {
+     "label": null,
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Через неделю клумба расцвела. А учительница сказала: лучший подарок в моей жизни.",
+   "emotion": "warm",
+   "cam": "top",
+   "chime": true,
+   "acts": {
+    "teacher": {
+     "show": true,
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "hug"
+    },
+    "artem": {
+     "faceTo": "teacher",
+     "face": "joy",
+     "pose": "hug"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Сразу понял, кто садовник? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "teacher": {
+     "faceTo": "cam",
+     "pose": "wave"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "pose": "wave"
+    },
+    "liza": {
+     "pose": "wave"
+    },
+    "max": {
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}
