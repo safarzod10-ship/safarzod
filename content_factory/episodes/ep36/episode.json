@@ -1,0 +1,46 @@
+{
+ "title": "Обещание",
+ "format": "life-lesson",
+ "hook": "ОБЕЩАНИЕ ИЛИ ФУТБОЛ? ⚽",
+ "outro": "А ТЫ ДЕРЖИШЬ СЛОВО?",
+ "music": "warm",
+ "location": "home",
+ "time": "day",
+ "labels": false,
+ "highlight": ["ОБЕЩАЛ", "ФУТБОЛЬНЫЙ", "МАТЧ", "НЕВОЗМОЖНО", "НЕДЕЛЮ", "ПЛАН", "МЯЧОМ", "СЧАСТЛИВЫМ", "ДОРОЖЕ", "БИЛЕТА"],
+ "cast": {
+  "timur": {"preset": "timur", "pos": [0, -1.6], "label": null},
+  "kid":   {"preset": "kid", "pos": [3, -1.2], "label": null},
+  "max":   {"preset": "max", "pos": [3, 1.2], "hidden": true, "label": null}
+ },
+ "props": [
+  {"shape": "letter", "size": [1.0, 0.8, 0.05], "color": "#fff6d0", "holder": "kid", "from": 4, "to": 4},
+  {"shape": "ball", "holder": "max", "from": 1, "to": 1},
+  {"shape": "ball", "holder": "max", "from": 6, "to": 6},
+  {"shape": "ball", "pos": [0.6, 0.4, 2.4], "from": 7, "to": 7, "location": "park"}
+ ],
+ "lines": [
+  {"text": "В субботу я обещал малышу Дане погулять с ним в парке.", "emotion": "calm", "cam": "two:timur:kid",
+   "acts": {"timur": {"faceTo": "kid", "face": "smile", "pose": "give"}, "kid": {"faceTo": "timur", "face": "joy", "pose": "cheer"}}},
+  {"text": "Пятница. Макс позвал меня на настоящий футбольный матч!", "emotion": "excited", "cam": "two:max:timur", "location": "school",
+   "acts": {"kid": {"hide": true}, "max": {"show": true, "pos": [-3, 1.2], "faceTo": "timur", "face": "joy", "pose": "give"}, "timur": {"pos": [0.6, 1.4], "faceTo": "max", "face": "shock", "pose": "shock"}}},
+  {"text": "Матч в субботу. В то же самое время.", "emotion": "mystery", "cam": "close:timur", "boom": true,
+   "acts": {"timur": {"faceTo": "cam", "face": "think", "pose": "idle"}}},
+  {"text": "Билеты достать почти невозможно. Мне очень хотелось пойти.", "emotion": "sad", "cam": "medium:timur",
+   "acts": {"timur": {"faceTo": "cam", "face": "sad", "pose": "sad"}}},
+  {"text": "Только малыш ждал меня всю неделю. Он даже нарисовал план нашей прогулки.", "emotion": "sad", "cam": "two:kid:timur", "location": "home",
+   "acts": {"max": {"hide": true}, "kid": {"show": true, "pos": [3, -1.2], "faceTo": "timur", "face": "joy", "pose": "give"}, "timur": {"pos": [0, -1.6], "faceTo": "kid", "face": "sad", "pose": "idle"}}},
+  {"text": "Прости, Макс, сказал я. Я обещал.", "emotion": "warm", "cam": "medium:timur", "location": "school",
+   "acts": {"kid": {"hide": true}, "max": {"show": true, "pos": [-3, 1.2], "faceTo": "timur", "face": "shock"}, "timur": {"pos": [0.6, 1.4], "faceTo": "cam", "face": "smile", "pose": "shrug"}}},
+  {"text": "Макс задумался... и пришёл в парк вместе с нами. С мячом!", "emotion": "surprise", "cam": "medium:max", "location": "park", "chime": true,
+   "acts": {"max": {"pos": [-2.6, 1.4], "faceTo": "cam", "face": "joy", "pose": "give"}, "timur": {"pos": [1, 1.6], "faceTo": "max", "face": "joy"}, "kid": {"show": true, "pos": [3.4, 1.8], "faceTo": "max", "face": "joy", "pose": "cheer"}}},
+  {"text": "Втроём мы играли до самого вечера. Малыш был самым счастливым на свете.", "emotion": "warm", "cam": "wide", "time": "evening",
+   "acts": {"max": {"moveTo": [-4, 3], "run": true, "face": "laugh", "faceTo": "kid"}, "timur": {"moveTo": [3.6, 3.4], "run": true, "delay": 0.8, "face": "joy"}, "kid": {"moveTo": [0, 1], "run": true, "delay": 0.4, "face": "joy", "pose": "cheer"}}},
+  {"text": "Лучший день в моей жизни, сказал Даня.", "emotion": "warm", "cam": "close:kid",
+   "acts": {"kid": {"faceTo": "cam", "face": "joy", "pose": "cheer"}}},
+  {"text": "Обещание дороже любого билета. Даже на самый крутой матч.", "emotion": "calm", "cam": "close:timur",
+   "acts": {"timur": {"faceTo": "cam", "face": "smile", "pose": "idle"}}},
+  {"text": "Держишь ли ты свои обещания? Напиши в комментариях.", "emotion": "outro", "cam": "wide",
+   "acts": {"timur": {"faceTo": "cam", "pose": "wave", "face": "joy"}, "max": {"faceTo": "cam", "pose": "cheer", "face": "joy"}, "kid": {"faceTo": "cam", "pose": "cheer"}}}
+ ]
+}
