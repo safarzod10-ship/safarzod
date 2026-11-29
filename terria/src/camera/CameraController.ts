@@ -34,8 +34,11 @@ export class CameraController {
   private lastScale = NaN;
   private lastMoveAt = 0;
   private readonly view: CameraView = { x: 0, y: 0, scale: 1, bounds: { x: 0, y: 0, width: 0, height: 0 } };
-  private readonly bounds: Rect;
+  private bounds: Rect;
+  private readonly worldPlane: Rect;
   private readonly worldBounds: Rect;
+  /** a smaller world rectangle the camera is kept in (null: the whole world) */
+  private area: Rect | null = null;
 
   /** Vertical squash of the turned ground plane (isometric view). */
   readonly tilt = CAMERA.tilt;
@@ -73,6 +76,7 @@ export class CameraController {
     const trimX = (x1 - x0) * 0.12;
     const trimY = (y1 - y0) * 0.12;
     this.bounds = { x: x0 + trimX, y: y0 + trimY, width: x1 - x0 - 2 * trimX, height: y1 - y0 - 2 * trimY };
+    this.worldPlane = this.bounds;
     this.screenW = app.screen.width;
     this.screenH = app.screen.height;
     this.limits = computeZoomLimits(this.screenW, this.screenH, bounds, CAMERA.maxScale, CAMERA.minScaleSlack);
@@ -185,7 +189,9 @@ export class CameraController {
     const wasAtMin = view.scale <= this.limits.minScale * 1.001;
     this.screenW = screenW;
     this.screenH = screenH;
-    this.limits = computeZoomLimits(screenW, screenH, this.bounds, CAMERA.maxScale, CAMERA.minScaleSlack);
+    this.limits = this.area
+      ? computeZoomLimits(screenW, screenH, this.bounds, CAMERA.maxScale, CAMERA.minScaleSlack)
+      : computeZoomLimits(screenW, screenH, this.worldBounds, CAMERA.maxScale, CAMERA.minScaleSlack);
     this.viewport.resize(screenW, screenH);
     this.viewport.clampZoom({ minScale: this.limits.minScale, maxScale: this.limits.maxScale });
     if (wasAtMin) this.viewport.scale.set(this.limits.minScale);
@@ -194,10 +200,43 @@ export class CameraController {
     this.update();
   }
 
-  /** Show the whole continent with its ocean and fog ring. */
+  /** Show the whole continent with its ocean and fog ring (or the whole area the camera is kept in). */
   fitWorld(animate = true): void {
-    const b = this.worldBounds;
+    const b = this.area ?? this.worldBounds;
     this.flyTo(b.x + b.width / 2, b.y + b.height / 2, this.limits.minScale, animate);
+  }
+
+  /**
+   * Keep the camera inside a world rectangle (a player's land before the
+   * world opens), or pass null to free it again. Zooming out stops where the
+   * rectangle fills the screen.
+   */
+  setArea(rect: Rect | null): void {
+    this.area = rect;
+    if (!rect) {
+      this.bounds = this.worldPlane;
+      this.limits = computeZoomLimits(this.screenW, this.screenH, this.worldBounds, CAMERA.maxScale, CAMERA.minScaleSlack);
+    } else {
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const [x, y] of [[rect.x, rect.y], [rect.x + rect.width, rect.y], [rect.x, rect.y + rect.height], [rect.x + rect.width, rect.y + rect.height]]) {
+        const p = this.toPlane(x, y);
+        x0 = Math.min(x0, p.x);
+        y0 = Math.min(y0, p.y);
+        x1 = Math.max(x1, p.x);
+        y1 = Math.max(y1, p.y);
+      }
+      this.bounds = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+      this.limits = computeZoomLimits(this.screenW, this.screenH, this.bounds, CAMERA.maxScale, CAMERA.minScaleSlack);
+    }
+    this.viewport.clampZoom({ minScale: this.limits.minScale, maxScale: this.limits.maxScale });
+    this.update();
+  }
+
+  get hasArea(): boolean {
+    return this.area !== null;
   }
 
   zoomBy(factor: number, animate = true): void {

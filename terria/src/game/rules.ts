@@ -423,6 +423,9 @@ function completeUntil(c: CityState, t: number): void {
     if (b.until && b.until <= t) {
       b.lvl++;
       b.until = 0;
+      // the new homes fill at once: families were waiting for them
+      const home = BUILDINGS[b.t]?.housing;
+      if (home) c.pop += home * (LEVEL_OUT[b.lvl - 1] - (b.lvl > 1 ? LEVEL_OUT[b.lvl - 2] : 0));
     }
   if (c.thUntil && c.thUntil <= t) {
     c.th++;

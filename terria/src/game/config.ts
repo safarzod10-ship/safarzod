@@ -30,7 +30,7 @@ export const CELL_M = 16;
 
 export const START = {
   res: { coins: 1000, wood: 400, stone: 300 } as Record<Res, number>,
-  pop: 8,
+  pop: 10,
   crystals: 0,
 };
 
@@ -182,7 +182,7 @@ export const LEVEL_OUT = [1, 1.5, 2.2, 3.1, 4.3, 5.8, 7.6, 9.8, 12.5, 15.8];
 /** Storage multiplier at level n (treasury, warehouse): grows fast so storages gate the town hall. */
 export const CAP_LEVEL = [1, 2, 4, 8, 14, 22, 34, 52, 78, 110];
 /** Build time of level n in hours for a 3x3 building (scaled by sqrt(area / 9)). */
-export const LEVEL_HOURS = [0.02, 0.15, 0.6, 1.6, 3.3, 5.5, 8.8, 12, 17, 23];
+export const LEVEL_HOURS = [0.005, 0.15, 0.6, 1.6, 3.3, 5.5, 8.8, 12, 17, 23];
 /** Decorations and huts are placed almost at once. */
 export const DECOR_HOURS = 0.005;
 
@@ -198,7 +198,7 @@ export const TOWNHALL = {
   /** share of the region that must be owned to start the upgrade from level n */
   land: [0.008, 0.02, 0.04, 0.06, 0.09, 0.13, 0.18, 0.25, 0.33],
   /** hours of construction from level n */
-  hours: [0.1, 0.6, 2.5, 5, 10, 16, 24, 32, 46],
+  hours: [0.05, 0.6, 2.5, 5, 10, 16, 24, 32, 46],
   /** base funding, coins per hour per level */
   incomePerLevel: 10,
   materials: 0.25,

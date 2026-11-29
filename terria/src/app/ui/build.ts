@@ -8,13 +8,11 @@ import {
   countOf,
   crystalPrice,
   isInstant,
-  landPrice,
   maxCountAt,
   unlockTh,
 } from '../../game/rules.ts';
 import type { CityState } from '../../game/types.ts';
 import { duration, h, int, num } from '../dom.ts';
-import { UI_SVG } from '../icons.ts';
 import { haptic } from '../tg.ts';
 import { thumbnail } from '../city/atlas.ts';
 import type { Game } from '../context.ts';
@@ -68,20 +66,6 @@ export function buildScreen(g: Game): Screen {
     const c = g.store.city;
     if (!c) return;
     plates.replaceChildren();
-    const m = g.store.mask!;
-    // the first plate is always "more land"
-    if (cat === 'all') {
-      const ex = h('button', 't-plate expand', plates);
-      ex.type = 'button';
-      ex.innerHTML = UI_SVG.expand;
-      const t = h('div', '', ex);
-      h('b', '', t, 'Расширить землю');
-      h('small', '', t, `${Math.round((c.ownedCount / m.cells) * 1000) / 10}% участка · клетка 16×16 м от ${num(Math.ceil(landPrice(c.ownedCount, m.cells)))} монет`);
-      ex.addEventListener('click', () => {
-        haptic.tap();
-        g.startExpand();
-      });
-    }
     const types = BUILD_ORDER.filter((t) => inCat(BUILDINGS[t], cat));
     // what can be built now first, then the full ones, then the locked ones by the town hall that opens them
     const rank = (t: BuildingType): number => (c.th < unlockTh(t) ? 100 + unlockTh(t) : countOf(c, t) >= maxCountAt(t, c.th) ? 50 : 0);
@@ -95,6 +79,7 @@ export function buildScreen(g: Game): Screen {
       const full = !locked && have >= max;
       const p = h('button', `t-plate${locked || full ? ' is-locked' : ''}`, plates);
       p.type = 'button';
+      p.dataset.t = t;
       p.appendChild(thumbnail(t, 1, 92));
       h('b', '', p, d.name);
       h('small', '', p, `${effectText(d)} · ${d.size}×${d.size}`);

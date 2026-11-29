@@ -7,7 +7,7 @@ import { btn, h, num, perHour } from '../dom.ts';
 import { NAV_SVG, RES_SVG, UI_SVG } from '../icons.ts';
 import { haptic, setBack } from '../tg.ts';
 
-export type Tab = 'map' | 'build' | 'market' | 'city' | 'profile';
+export type Tab = 'map' | 'build' | 'market' | 'city' | 'profile' | 'land';
 
 export interface Screen {
   title: string;
@@ -19,6 +19,8 @@ export interface Screen {
 }
 
 export interface TopValues {
+  name: string;
+  th: number;
   res: Record<Res, number>;
   perHour: Partial<Record<Res, number>>;
   crystals: number;
@@ -29,9 +31,14 @@ export interface TopValues {
   cap: Record<Res, number>;
 }
 
+interface Gauge {
+  el: HTMLButtonElement;
+  v: HTMLElement;
+  fill: HTMLElement;
+}
+
 export class Shell {
   readonly root: HTMLElement;
-  private readonly top: HTMLElement;
   private readonly navBtns = new Map<Tab, HTMLButtonElement>();
   private readonly sheetEl: HTMLElement;
   private readonly sheetTitle: HTMLElement;
@@ -48,37 +55,49 @@ export class Shell {
   readonly side: HTMLElement;
   readonly guide: HTMLElement;
   readonly plotLabel: HTMLElement;
-  private readonly purse: Record<'coins' | 'crystals' | 'pop', { b: HTMLElement; s: HTMLElement }>;
-  private readonly stock = new Map<Res, { btn: HTMLButtonElement; v: HTMLElement }>();
+  /** floating layer for things pinned to map positions (confirm buttons, price tags) */
+  readonly pins: HTMLElement;
+  private readonly badge: { th: HTMLElement; name: HTMLElement; pop: HTMLElement; mood: HTMLElement };
+  private readonly gauges = new Map<Res, Gauge>();
+  private readonly crystals: HTMLElement;
   onTab: ((t: Tab) => void) | null = null;
   onTreasury: (() => void) | null = null;
+  onProfile: (() => void) | null = null;
   tab: Tab = 'map';
 
   constructor(parent: HTMLElement) {
     this.root = h('div', 't-app no-city', parent);
-    h('div', 't-crosshair', this.root);
+    this.pins = h('div', 't-pins', this.root);
     this.plotLabel = h('div', 't-plotlabel', this.root);
 
-    // treasury strip
-    this.top = h('div', 't-top', this.root);
-    const purse = h('div', 't-purse', this.top);
-    const chip = (cls: string, icon: string): { b: HTMLElement; s: HTMLElement } => {
-      const b = btn(purse, cls, icon, () => this.onTreasury?.());
-      const v = h('span', 't-val', b);
-      return { b: h('b', '', v), s: h('small', '', v) };
-    };
-    this.purse = {
-      coins: chip('t-coins', RES_SVG.coins),
-      crystals: chip('t-cry', RES_SVG.crystals),
-      pop: chip('t-pop', RES_SVG.pop),
-    };
-    const stock = h('div', 't-stock', this.top);
+    // top left: the village badge (town hall level, name, people)
+    const top = h('div', 't-hud', this.root);
+    const badge = btn(top, 't-badge', '', () => this.onTab?.('city'));
+    const shield = h('span', 't-shield', badge);
+    const thNum = h('b', '', shield);
+    const info = h('span', 't-badge__info', badge);
+    const name = h('b', '', info);
+    const line = h('span', 't-badge__line', info);
+    line.innerHTML = RES_SVG.pop;
+    const pop = h('span', '', line);
+    const mood = h('span', 't-mood', line);
+    this.badge = { th: thNum, name, pop, mood };
+
+    // top right: resources with their storage gauges, crystals under them
+    const res = h('div', 't-res', top);
     for (const r of RESOURCES) {
-      if (r === 'coins') continue;
-      const b = btn(stock, '', RES_SVG[r], () => this.onTreasury?.());
-      b.title = r;
-      this.stock.set(r, { btn: b, v: h('span', '', b) });
+      const el = btn(res, `t-gauge is-${r}`, '', () => this.onTreasury?.());
+      const ic = h('span', 't-gauge__ic', el);
+      ic.innerHTML = RES_SVG[r];
+      const v = h('b', '', el);
+      const bar = h('span', 't-gauge__bar', el);
+      const fill = h('i', '', bar);
+      this.gauges.set(r, { el, v, fill });
     }
+    const cry = btn(res, 't-gauge is-crystals', '', () => this.onProfile?.());
+    h('span', 't-gauge__ic', cry).innerHTML = RES_SVG.crystals;
+    this.crystals = h('b', '', cry);
+    h('span', 't-gauge__plus', cry).innerHTML = UI_SVG.plus;
 
     this.guide = h('div', 't-guide', this.root);
     this.guide.hidden = true;
@@ -104,20 +123,21 @@ export class Shell {
     this.modeMsg = h('div', 't-mode__msg', this.modeEl);
     this.modeTools = h('div', 't-mode__tools', this.modeEl);
 
-    // nav
+    // the dock: building is the main action, in the middle
     const nav = h('nav', 't-nav', this.root);
     const tabs: [Tab, string, string][] = [
-      ['map', 'Карта', NAV_SVG.map],
-      ['build', 'Стройка', NAV_SVG.build],
       ['market', 'Рынок', NAV_SVG.market],
-      ['city', 'Город', NAV_SVG.city],
+      ['city', 'Деревня', NAV_SVG.city],
+      ['build', 'Стройка', UI_SVG.hammer],
+      ['land', 'Земля', UI_SVG.land],
       ['profile', 'Профиль', NAV_SVG.profile],
     ];
     for (const [id, label, icon] of tabs) {
-      const b = btn(nav, '', `${icon}<span>${label}</span>`, () => {
+      const b = btn(nav, id === 'build' ? 't-nav__main' : '', `<span class="t-nav__ic">${icon}</span><span>${label}</span>`, () => {
         haptic.select();
         this.onTab?.(id);
       });
+      b.dataset.tab = id;
       this.navBtns.set(id, b);
     }
     this.setTab('map');
@@ -130,13 +150,19 @@ export class Shell {
     this.root.classList.add('is-on');
   }
 
+  /** The nav button of a tab (the tutorial points at it). */
+  navButton(t: Tab): HTMLButtonElement | undefined {
+    return this.navBtns.get(t);
+  }
+
   setTab(t: Tab): void {
     this.tab = t;
     for (const [id, b] of this.navBtns) b.classList.toggle('is-on', id === t);
   }
 
   setBadge(t: Tab, n: number): void {
-    const b = this.navBtns.get(t)!;
+    const b = this.navBtns.get(t);
+    if (!b) return;
     let badge = b.querySelector('.badge') as HTMLElement | null;
     if (!n) {
       badge?.remove();
@@ -147,21 +173,21 @@ export class Shell {
   }
 
   setTop(v: TopValues): void {
-    this.purse.coins.b.textContent = num(v.res.coins);
-    const ph = v.perHour.coins ?? 0;
-    this.purse.coins.s.textContent = perHour(ph);
-    this.purse.coins.s.className = v.res.coins >= v.cap.coins * 0.98 ? 'full' : ph >= 0 ? 'up' : 'down';
-    if (v.res.coins >= v.cap.coins * 0.98) this.purse.coins.s.textContent = 'казна полна';
-    this.purse.crystals.b.textContent = num(v.crystals);
-    this.purse.crystals.s.textContent = 'кристаллы';
-    this.purse.pop.b.textContent = num(v.pop);
-    this.purse.pop.s.textContent = `из ${num(v.housing)} · ${Math.round(v.happiness)}%`;
-    for (const [r, s] of this.stock) {
+    this.badge.th.textContent = String(v.th);
+    this.badge.name.textContent = v.name;
+    this.badge.pop.textContent = `${num(v.pop)} / ${num(v.housing)}`;
+    const m = Math.round(v.happiness);
+    this.badge.mood.textContent = `${m}%`;
+    this.badge.mood.className = `t-mood ${m >= 75 ? 'good' : m >= 50 ? 'ok' : 'bad'}`;
+    for (const [r, g] of this.gauges) {
       const val = v.res[r];
-      s.v.textContent = num(val);
-      s.btn.classList.toggle('is-full', val >= v.cap[r] * 0.98);
-      s.btn.classList.toggle('is-low', (v.perHour[r] ?? 0) < 0 && val < -(v.perHour[r] ?? 0) * 3);
+      const cap = Math.max(1, v.cap[r]);
+      g.v.textContent = num(val);
+      g.fill.style.transform = `scaleX(${Math.min(1, val / cap).toFixed(3)})`;
+      g.el.classList.toggle('is-full', val >= cap * 0.98);
+      g.el.title = `${num(val)} из ${num(cap)} · ${perHour(v.perHour[r] ?? 0)}`;
     }
+    this.crystals.textContent = num(v.crystals);
   }
 
   // ---------------------------------------------------------- sheet

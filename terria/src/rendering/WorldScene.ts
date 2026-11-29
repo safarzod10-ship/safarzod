@@ -40,6 +40,8 @@ export class WorldScene {
   readonly trees: TreeLayer;
   readonly fog: FogLayer;
   readonly regions: RegionLayer;
+  /** tileable RGB noise (for other layers that want drifting clouds) */
+  readonly noise: TextureSource;
   private readonly coast: TextureSource;
   private treesPending = false;
 
@@ -51,6 +53,7 @@ export class WorldScene {
     options: { lowMemory?: boolean } = {},
   ) {
     this.coast = createCoastTexture(world);
+    this.noise = textures.noise;
     this.terrain = new TerrainLayer(backend, textures, this.coast, options);
     this.trees = new TreeLayer(world, backend);
     this.fog = new FogLayer(world, this.coast, textures.noise);

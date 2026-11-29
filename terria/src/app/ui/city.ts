@@ -67,7 +67,7 @@ export function cityScreen(g: Game): Screen {
       for (const r of reqs) {
         const d = h('div', `t-req ${r.ok ? 'ok' : 'no'}`, body);
         h('span', '', d, r.label);
-        h('b', '', d, `${num(r.have)} / ${num(r.need)}`);
+        h('b', '', d, r.label.includes('%') ? `${dec1(r.have)} / ${dec1(r.need)}` : `${num(r.have)} / ${num(r.need)}`);
       }
       const cost = townhallCost(c.th);
       costLine(body, cost, c);
@@ -85,6 +85,7 @@ export function cityScreen(g: Game): Screen {
         render();
       });
       b.style.marginTop = '10px';
+      b.dataset.act = 'townhall';
       b.disabled = !ok;
     }
 
@@ -115,7 +116,7 @@ export function cityScreen(g: Game): Screen {
   };
 
   return {
-    title: 'Город',
+    title: 'Деревня',
     sub: 'Нажмите на название, чтобы переименовать',
     mount(el) {
       body = el;
