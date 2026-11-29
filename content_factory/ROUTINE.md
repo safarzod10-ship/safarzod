@@ -41,8 +41,8 @@ Record the format in episodes.log as the 2nd field: `epNN | format | title | hoo
 - Structure: hook in the first line (question / shock), 9–13 lines, a twist, last line = call to comment.
 - Each line ≤ ~110 characters, simple spoken words. Write numbers in words. Use "ё".
   Mark ambiguous stresses with "+": вс+е (everyone) vs всё, з+амок/зам+ок, пл+ачу/плач+у, etc.
-- make_voice.py now prepends "... " to every line (fixes swallowed first syllables). If a line still loses its
-  first word, rephrase it.
+- make_voice.py prepends a throw-away lead word "Итак." to every line and cuts it off afterwards using Whisper
+  word timestamps — this fixed swallowed first words. If a line still loses its first word, rephrase it.
 - Voice check is letter-level + first-word guard. Onomatopoeia (дзынь, бах) scores lower — expected, keep it short.
 - Even a stressed short NAME as the very first word ("Макс …") can get blurred — prefer "Первым закричал Макс",
   "Смеялся Макс…". Whisper check converts digits to words (num2words), so numbers in words are fine.

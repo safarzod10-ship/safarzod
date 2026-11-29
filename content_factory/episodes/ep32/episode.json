@@ -1,0 +1,44 @@
+{
+ "title": "Три Тимура",
+ "format": "what-if",
+ "hook": "ТРИ ТИМУРА?! 😱",
+ "outro": "А ТЫ ХОТЕЛ БЫ КОПИЮ?",
+ "music": "happy",
+ "location": "home",
+ "time": "day",
+ "highlight": ["КОПИЮ", "ТРИ", "УРОКИ", "ПОСУДУ", "ГУЛЯТЬ", "ГЛАВНЫЙ", "РУГАТЬ", "ОЧЕРЕДИ"],
+ "cast": {
+  "timur": {"preset": "timur", "pos": [0, -0.6], "label": {"text": "Я", "color": "#ffe14a"}},
+  "t2":    {"preset": "timur", "pos": [-3.8, -1.2], "hidden": true, "label": {"text": "КОПИЯ 1", "color": "#9fd8ff"}},
+  "t3":    {"preset": "timur", "pos": [3.8, -1.2], "hidden": true, "label": {"text": "КОПИЯ 2", "color": "#ff9fd8"}},
+  "mom":   {"preset": "mom", "pos": [10, 2], "hidden": true, "label": null}
+ },
+ "props": [
+  {"shape": "book", "pos": [4, 2.45, -6], "from": 2, "to": 6, "location": "home"},
+  {"shape": "box", "size": [1.4, 0.3, 1.0], "color": "#dddddd", "holder": "t3", "from": 3, "to": 3}
+ ],
+ "lines": [
+  {"text": "Представь: ты можешь сделать копию себя. Даже несколько.", "emotion": "mystery", "cam": "medium:timur",
+   "acts": {"timur": {"faceTo": "cam", "face": "smug", "pose": "think"}}},
+  {"text": "Щёлк! И в комнате стало три Тимура.", "emotion": "surprise", "cam": "wide", "flash": true, "whoosh": true,
+   "acts": {"timur": {"faceTo": "cam", "face": "shock", "pose": "shock"}, "t2": {"show": true, "faceTo": "cam", "face": "smile"}, "t3": {"show": true, "faceTo": "cam", "face": "smile"}}},
+  {"text": "Первая копия села за уроки.", "emotion": "excited", "cam": "medium:t2",
+   "acts": {"t2": {"pos": [4, -3.6], "faceTo": [4, -6], "face": "neutral", "pose": "give"}}},
+  {"text": "Мыть посуду пошла вторая копия.", "emotion": "excited", "cam": "medium:t3",
+   "acts": {"t3": {"pos": [-6, -6], "faceTo": "cam", "face": "neutral", "pose": "give"}}},
+  {"text": "Лучшее досталось мне: гулять! Красота!", "emotion": "excited", "cam": "medium:timur", "location": "park", "chime": true,
+   "acts": {"t2": {"hide": true}, "t3": {"hide": true}, "timur": {"pos": [0, 1.4], "faceTo": "cam", "face": "joy", "pose": "cheer"}}},
+  {"text": "Через час копии возмутились: мы тоже хотим гулять!", "emotion": "angry", "cam": "wide", "location": "home", "boom": true, "shake": true,
+   "acts": {"timur": {"pos": [0, -0.6], "faceTo": "cam", "face": "shock", "pose": "shock"}, "t2": {"show": true, "pos": [-3.8, -1.2], "faceTo": "timur", "face": "angry", "pose": "angry"}, "t3": {"show": true, "pos": [3.8, -1.2], "faceTo": "timur", "face": "angry", "pose": "angry"}}},
+  {"text": "Брошены уроки, посуда не помыта. Три Тимура спорили, кто главный.", "emotion": "excited", "cam": "wide",
+   "acts": {"timur": {"faceTo": "t2", "face": "angry", "pose": "point"}, "t2": {"faceTo": "t3", "face": "angry", "pose": "point"}, "t3": {"faceTo": "timur", "face": "angry", "pose": "point"}}},
+  {"text": "Мама пришла и не поняла, кого ругать.", "emotion": "calm", "cam": "medium:mom",
+   "acts": {"mom": {"show": true, "pos": [8, 1.4], "faceTo": "cam", "face": "shock", "pose": "shrug"}, "timur": {"faceTo": "mom", "face": "shock", "pose": "idle"}, "t2": {"faceTo": "mom", "face": "shock", "pose": "idle"}, "t3": {"faceTo": "mom", "face": "shock", "pose": "idle"}}},
+  {"text": "Щёлк! Копии исчезли. И я один сделал всё: уроки, посуду и даже погулял.", "emotion": "warm", "cam": "two:timur:mom", "flash": true, "whoosh": true,
+   "acts": {"t2": {"hide": true}, "t3": {"hide": true}, "mom": {"pos": [4.4, 0.4], "faceTo": "timur", "face": "smile", "pose": "idle"}, "timur": {"faceTo": "mom", "face": "joy", "pose": "cheer", "label": null}}},
+  {"text": "Понял я: делай всё по очереди, и никакие копии не нужны.", "emotion": "calm", "cam": "close:timur", "chime": true,
+   "acts": {"timur": {"faceTo": "cam", "face": "smile", "pose": "idle"}}},
+  {"text": "Копию себя хотел бы? Что бы ты ей поручил? Напиши в комментариях.", "emotion": "outro", "cam": "wide:timur,mom",
+   "acts": {"timur": {"faceTo": "cam", "face": "joy", "pose": "wave"}, "mom": {"faceTo": "cam", "face": "joy", "pose": "wave"}}}
+ ]
+}

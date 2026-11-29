@@ -58,13 +58,19 @@ def ref(em):
 for i in todo:
     line = E["lines"][i - 1]
     rw, rt = ref(line.get("emotion", "calm"))
-    g = "... " + stress(clean_for_tts(line["text"]))  # leading pause: keeps the first syllable out of the ref/gen seam
+    # a throw-away lead word absorbs the ref/gen seam; it is cut off after generation using Whisper word timestamps
+    g = "Итак. " + stress(clean_for_tts(line["text"]))
     best = None
     for attempt, seed in enumerate([11, 23, 37, 53]):
         wav, sr, _ = tts.infer(ref_file=rw, ref_text=rt, gen_text=g, speed=line.get("speed", 1.0),
                                nfe_step=32, cfg_strength=2.0, sway_sampling_coef=-1.0, seed=seed)
         a16 = np.interp(np.arange(0, len(wav), sr / 16000), np.arange(len(wav)), wav).astype("float32")
-        heard = " ".join(s.text for s in asr.transcribe(a16, language="ru")[0]).strip()
+        words = [w for s_ in asr.transcribe(a16, language="ru", word_timestamps=True)[0] for w in s_.words]
+        k0 = 0
+        while k0 < len(words) and "".join(norm(words[k0].word)) in ("итак", "так", ""):
+            k0 += 1
+        cut_t = max(0.0, words[k0].start - 0.08) if 0 < k0 < len(words) else 0.0
+        heard = " ".join(w.word.strip() for w in words[k0:]).strip()
         # letter-level match (robust to Whisper merging/splitting words and vowel spelling) +
         # an explicit check that the FIRST word survived (the model's typical failure)
         want_w, heard_w = norm(line["text"]), norm(heard)
@@ -72,7 +78,7 @@ for i in todo:
         if want_w and not "".join(heard_w).startswith(want_w[0][:1]):  # first sound must survive
             score -= 0.2
         print(f"line {i} take {attempt + 1}: {score:.2f} | {heard}", flush=True)
-        if best is None or score > best[0]: best = (score, wav, sr, heard)
+        if best is None or score > best[0]: best = (score, wav[int(cut_t * sr):], sr, heard)
         if score >= 0.95: break
     score, wav, sr, heard = best
     if score < 0.95:
