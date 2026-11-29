@@ -1,0 +1,313 @@
+{
+ "title": "Строгий сторож",
+ "format": "life-lesson",
+ "hook": "САМЫЙ СТРАШНЫЙ СТОРОЖ? 😨",
+ "outro": "А ТЫ ВСТРЕЧАЛ ТАКИХ?",
+ "music": "sad",
+ "location": "school",
+ "time": "day",
+ "labels": false,
+ "highlight": [
+  "БОЯЛИСЬ",
+  "ЗЛОЙ",
+  "БЕГОМ",
+  "КОЛЕНКУ",
+  "АПТЕЧКОЙ",
+  "АНЕКДОТ",
+  "УЛЫБКУ",
+  "ВРАЧОМ",
+  "СЕРДЦЕ"
+ ],
+ "cast": {
+  "guard": {
+   "preset": "guard",
+   "pos": [
+    4.6,
+    -1
+   ],
+   "label": null
+  },
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    -2,
+    2.2
+   ],
+   "label": null
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    -4.8,
+    2.4
+   ],
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    1.0,
+    0.7,
+    0.5
+   ],
+   "color": "#ffffff",
+   "holder": "guard",
+   "from": 5,
+   "to": 6
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.2,
+    0.5,
+    0.52
+   ],
+   "color": "#e0303a",
+   "holder": "guard",
+   "from": 5,
+   "to": 6
+  }
+ ],
+ "lines": [
+  {
+   "text": "Школьный сторож дядя Петя никогда не улыбался. Все его боялись.",
+   "emotion": "mystery",
+   "cam": "medium:guard",
+   "boom": true,
+   "acts": {
+    "guard": {
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Шёпотом говорили: он злой и не любит детей.",
+   "emotion": "mystery",
+   "cam": "two:artem:timur",
+   "acts": {
+    "artem": {
+     "faceTo": "timur",
+     "face": "shock",
+     "pose": "point"
+    },
+    "timur": {
+     "faceTo": "artem",
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Мимо него мы всегда пробегали бегом.",
+   "emotion": "calm",
+   "cam": "wide",
+   "whoosh": true,
+   "acts": {
+    "timur": {
+     "pos": [
+      -10,
+      4.4
+     ],
+     "moveTo": [
+      12,
+      4.4
+     ],
+     "run": true,
+     "walkTime": 3,
+     "face": "shock"
+    },
+    "artem": {
+     "pos": [
+      -12.4,
+      5.2
+     ],
+     "moveTo": [
+      10,
+      5.2
+     ],
+     "run": true,
+     "walkTime": 3,
+     "face": "shock"
+    },
+    "guard": {
+     "faceTo": "timur",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Как-то вечером Артём упал с велосипеда и разбил коленку.",
+   "emotion": "mystery",
+   "cam": "wide:artem,timur",
+   "location": "park",
+   "time": "evening",
+   "boom": true,
+   "acts": {
+    "artem": {
+     "pos": [
+      0,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "cry",
+     "pose": "sit"
+    },
+    "timur": {
+     "pos": [
+      -2.8,
+      1.8
+     ],
+     "faceTo": "artem",
+     "face": "shock",
+     "pose": "shock"
+    },
+    "guard": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "Больно было так, что он заплакал.",
+   "emotion": "sad",
+   "cam": "close:artem",
+   "acts": {
+    "artem": {
+     "face": "cry"
+    }
+   }
+  },
+  {
+   "text": "Первым прибежал дядя Петя. С аптечкой в руках!",
+   "emotion": "surprise",
+   "cam": "wide:guard,artem",
+   "acts": {
+    "guard": {
+     "show": true,
+     "pos": [
+      12,
+      2
+     ],
+     "moveTo": [
+      2.6,
+      1.6
+     ],
+     "run": true,
+     "walkTime": 2.2,
+     "face": "neutral",
+     "pose": "give"
+    },
+    "timur": {
+     "faceTo": "guard",
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Бережно он обработал рану и даже рассказал смешной анекдот.",
+   "emotion": "warm",
+   "cam": "two:guard:artem",
+   "acts": {
+    "guard": {
+     "faceTo": "artem",
+     "face": "neutral",
+     "pose": "give"
+    },
+    "artem": {
+     "faceTo": "guard",
+     "face": "sad",
+     "faceAfter": [
+      3.0,
+      "laugh"
+     ]
+    }
+   }
+  },
+  {
+   "text": "Только тут мы увидели его улыбку. Оказывается, раньше дядя Петя был детским врачом.",
+   "emotion": "warm",
+   "cam": "close:guard",
+   "chime": true,
+   "acts": {
+    "guard": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "idle"
+    },
+    "artem": {
+     "face": "joy",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Каждое утро мы первыми здороваемся с ним. А он машет нам в ответ.",
+   "emotion": "warm",
+   "cam": "wide",
+   "location": "school",
+   "time": "day",
+   "acts": {
+    "guard": {
+     "pos": [
+      3.6,
+      0
+     ],
+     "faceTo": "timur",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "timur": {
+     "pos": [
+      -1.6,
+      2.6
+     ],
+     "faceTo": "guard",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "artem": {
+     "pos": [
+      -4.4,
+      2.8
+     ],
+     "faceTo": "guard",
+     "face": "joy",
+     "pose": "wave"
+    }
+   }
+  },
+  {
+   "text": "Внешность обманчива. Строгое лицо иногда прячет самое доброе сердце.",
+   "emotion": "calm",
+   "cam": "close:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Строгого, но доброго человека ты встречал? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "guard": {
+     "faceTo": "cam",
+     "pose": "wave"
+    },
+    "timur": {
+     "faceTo": "cam",
+     "pose": "cheer"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "pose": "cheer"
+    }
+   }
+  }
+ ]
+}

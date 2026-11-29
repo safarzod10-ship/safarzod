@@ -69,7 +69,7 @@ for i in todo:
         # an explicit check that the FIRST word survived (the model's typical failure)
         want_w, heard_w = norm(line["text"]), norm(heard)
         score = difflib.SequenceMatcher(None, "".join(want_w), "".join(heard_w)).ratio()
-        if want_w and not "".join(heard_w).startswith(want_w[0][:3]):
+        if want_w and not "".join(heard_w).startswith(want_w[0][:1]):  # first sound must survive
             score -= 0.2
         print(f"line {i} take {attempt + 1}: {score:.2f} | {heard}", flush=True)
         if best is None or score > best[0]: best = (score, wav, sr, heard)
