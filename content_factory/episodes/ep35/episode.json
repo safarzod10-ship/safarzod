@@ -1,0 +1,47 @@
+{
+ "title": "Сила или скорость",
+ "format": "choice",
+ "hook": "СИЛА ИЛИ СКОРОСТЬ? 🤔",
+ "outro": "А ТЫ ЧТО ВЫБЕРЕШЬ?",
+ "music": "happy",
+ "location": "school",
+ "time": "day",
+ "highlight": ["СИЛЬНЫМ", "БЫСТРЫМ", "СКОРОСТЬ", "ПАРТУ", "СЕКУНДУ", "УСТАЛ", "ПОЗАДИ", "КОРОБОК", "МИНУТУ", "ВМЕСТЕ"],
+ "cast": {
+  "artem":  {"preset": "artem", "pos": [-2.6, 1.2], "label": {"text": "СИЛА", "color": "#ff9f1a"}},
+  "liza":   {"preset": "liza", "pos": [2.6, 1.2], "label": {"text": "СКОРОСТЬ", "color": "#9fd8ff"}},
+  "granny": {"preset": "granny", "pos": [-4, 2], "hidden": true, "label": null}
+ },
+ "props": [
+  {"shape": "box", "size": [3.0, 0.3, 1.8], "color": "#b07a44", "holder": "artem", "from": 2, "to": 2},
+  {"shape": "box", "size": [1.2, 1.2, 1.2], "color": "#c8954a", "holder": "artem", "from": 4, "to": 4},
+  {"shape": "box", "size": [1.4, 1.2, 1.2], "color": "#c8954a", "pos": [-7, 0.6, 2.6], "from": 6, "to": 6, "location": "park"},
+  {"shape": "box", "size": [1.2, 1.0, 1.0], "color": "#b8853a", "pos": [-8.4, 0.5, 0.8], "from": 6, "to": 6, "location": "park"},
+  {"shape": "box", "size": [1.4, 1.2, 1.2], "color": "#c8954a", "pos": [-8, 1.8, 2.2], "from": 6, "to": 6, "location": "park"},
+  {"shape": "box", "size": [1.0, 0.9, 1.0], "color": "#d8a55a", "pos": [-6.2, 0.45, 0.2], "from": 6, "to": 6, "location": "park"},
+  {"shape": "box", "size": [1.2, 1.2, 1.2], "color": "#c8954a", "holder": "artem", "from": 7, "to": 7},
+  {"shape": "box", "size": [1.0, 0.9, 1.0], "color": "#d8a55a", "holder": "liza", "from": 7, "to": 7}
+ ],
+ "lines": [
+  {"text": "Выбор такой: стать самым сильным в мире или самым быстрым.", "emotion": "mystery", "cam": "wide:artem,liza", "whoosh": true,
+   "acts": {"artem": {"faceTo": "cam", "face": "think", "pose": "think"}, "liza": {"faceTo": "cam", "face": "think"}}},
+  {"text": "Сильным захотел стать Артём. А Лиза выбрала скорость.", "emotion": "calm", "cam": "wide:artem,liza",
+   "acts": {"artem": {"faceTo": "cam", "face": "joy", "pose": "cheer"}, "liza": {"faceTo": "cam", "face": "joy", "pose": "point"}}},
+  {"text": "Целую парту Артём поднимал одной рукой!", "emotion": "excited", "cam": "medium:artem", "boom": true,
+   "acts": {"artem": {"faceTo": "cam", "face": "smug", "pose": "give"}, "liza": {"hide": true}}},
+  {"text": "Лиза оббегала всю школу за одну секунду!", "emotion": "excited", "cam": "wide", "whoosh": true,
+   "acts": {"artem": {"hide": true}, "liza": {"show": true, "pos": [-14, 3], "moveTo": [16, 3], "run": true, "walkTime": 1.2, "face": "laugh"}}},
+  {"text": "Скоро Артёма просили таскать всё подряд. Он ужасно устал.", "emotion": "sad", "cam": "medium:artem",
+   "acts": {"artem": {"show": true, "faceTo": "cam", "face": "sad", "pose": "give"}, "liza": {"hide": true}}},
+  {"text": "Лиза везде приходила первой. Но друзья всегда оставались далеко позади.", "emotion": "sad", "cam": "close:liza",
+   "acts": {"artem": {"hide": true}, "liza": {"show": true, "pos": [2.6, 1.2], "faceTo": "cam", "face": "sad", "pose": "sad"}}},
+  {"text": "Однажды бабушка переезжала. Коробок было очень много.", "emotion": "mystery", "cam": "wide:granny", "location": "park",
+   "acts": {"granny": {"show": true, "pos": [-4.4, 1.6], "faceTo": "cam", "face": "sad", "pose": "shrug"}, "liza": {"hide": true}}},
+  {"text": "Артём поднимал коробки, а Лиза за минуту относила их в новый дом.", "emotion": "warm", "cam": "wide:artem,granny",
+   "acts": {"artem": {"show": true, "pos": [-8, 3], "faceTo": "cam", "face": "joy", "pose": "give"}, "liza": {"show": true, "pos": [-6, 4], "moveTo": [14, 3], "run": true, "walkTime": 1.4, "face": "joy", "pose": "carry"}, "granny": {"faceTo": "artem", "face": "shock"}}},
+  {"text": "Бабушка сказала: вы вместе сильнее любой суперсилы.", "emotion": "warm", "cam": "wide:granny,artem,liza", "chime": true,
+   "acts": {"granny": {"pos": [0, 1.4], "faceTo": "cam", "face": "joy", "pose": "wave"}, "artem": {"pos": [-3, 1.8], "faceTo": "cam", "face": "joy", "pose": "cheer"}, "liza": {"pos": [3, 1.8], "faceTo": "cam", "face": "joy", "pose": "cheer"}}},
+  {"text": "Сила или скорость? Что выберешь ты? Пиши в комментариях.", "emotion": "outro", "cam": "wide:artem,liza,granny",
+   "acts": {"artem": {"pose": "wave"}, "liza": {"pose": "wave"}, "granny": {"pose": "idle"}}}
+ ]
+}
