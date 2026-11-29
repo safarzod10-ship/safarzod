@@ -1,0 +1,436 @@
+{
+ "title": "Числа исчезли",
+ "format": "series",
+ "hook": "ЧИСЛА ИСЧЕЗЛИ! 😱",
+ "outro": "А ТЫ БЫ ДЕЛАЛ ДОБРО?",
+ "music": "mystery",
+ "location": "school",
+ "time": "day",
+ "highlight": [
+  "НЕВЕРОЯТНОЕ",
+  "ИСЧЕЗЛИ",
+  "ДОБРЫЙ",
+  "ИЗМЕНИЛСЯ",
+  "ПРОВЕРКА",
+  "ШНУРКИ",
+  "ТЕТРАДИ",
+  "ЧИСЕЛ",
+  "ВЫРОСЛИ",
+  "СЧИТАЕТ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    0,
+    1.4
+   ],
+   "label": {
+    "text": "6 100",
+    "heart": true,
+    "color": "#7dff8a"
+   }
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    -3.4,
+    1.6
+   ],
+   "label": {
+    "text": "100",
+    "heart": true,
+    "color": "#7dff8a"
+   }
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    3.4,
+    1.2
+   ],
+   "label": {
+    "text": "999 999 999",
+    "heart": true,
+    "color": "#ffe14a"
+   }
+  },
+  "gosha": {
+   "preset": "artem",
+   "look": {
+    "skin": "#f0c8a0",
+    "shirt": "#6a6a7a",
+    "hair": 1710618,
+    "pants": 2236962,
+    "hairStyle": "spiky"
+   },
+   "pos": [
+    6.6,
+    1.8
+   ],
+   "label": {
+    "text": "1",
+    "heart": true,
+    "color": "#7dff8a"
+   }
+  },
+  "teacher": {
+   "preset": "teacher",
+   "pos": [
+    8,
+    -1
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    -6,
+    2
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "book",
+   "size": [
+    1.2,
+    0.6,
+    0.9
+   ],
+   "color": "#3a7ad0",
+   "holder": "liza",
+   "from": 7,
+   "to": 7
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.25,
+    2.6,
+    0.25
+   ],
+   "color": "#a0702a",
+   "holder": "gosha",
+   "from": 8,
+   "to": 8
+  }
+ ],
+ "lines": [
+  {
+   "text": "Утром случилось невероятное.",
+   "emotion": "mystery",
+   "cam": "wide",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "neutral"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "smile"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "smile"
+    },
+    "gosha": {
+     "faceTo": "cam",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Все числа над головами исчезли!",
+   "emotion": "surprise",
+   "cam": "wide",
+   "flash": true,
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "timur": {
+     "label": null,
+     "face": "shock",
+     "pose": "shock"
+    },
+    "max": {
+     "label": null,
+     "face": "shock",
+     "pose": "shock"
+    },
+    "liza": {
+     "label": null,
+     "face": "shock"
+    },
+    "gosha": {
+     "label": null,
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Все растерялись. Как теперь понять, кто добрый, а кто нет?",
+   "emotion": "excited",
+   "cam": "orbit",
+   "acts": {
+    "timur": {
+     "faceTo": "max",
+     "pose": "shrug",
+     "face": "think"
+    },
+    "max": {
+     "faceTo": "timur",
+     "pose": "idle",
+     "face": "neutral"
+    },
+    "liza": {
+     "faceTo": "gosha",
+     "pose": "idle",
+     "face": "think"
+    },
+    "gosha": {
+     "faceTo": "liza",
+     "pose": "shrug",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Макс испугался: теперь никто не узнает, что я изменился.",
+   "emotion": "sad",
+   "cam": "close:max",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Гоша тихо сказал: может, это проверка?",
+   "emotion": "mystery",
+   "cam": "two:gosha:timur",
+   "acts": {
+    "gosha": {
+     "faceTo": "timur",
+     "face": "think",
+     "pose": "point"
+    },
+    "timur": {
+     "faceTo": "gosha",
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Целый день мы незаметно следили друг за другом.",
+   "emotion": "calm",
+   "cam": "wide",
+   "whoosh": true,
+   "acts": {
+    "timur": {
+     "faceTo": "max",
+     "pose": "idle",
+     "face": "smug"
+    },
+    "max": {
+     "faceTo": "liza",
+     "pose": "idle",
+     "face": "think"
+    },
+    "liza": {
+     "faceTo": "gosha",
+     "face": "smug"
+    },
+    "gosha": {
+     "faceTo": "timur",
+     "pose": "idle",
+     "face": "think"
+    }
+   }
+  },
+  {
+   "text": "Макс помог малышу завязать шнурки. Хотя никто не мог это посчитать.",
+   "emotion": "warm",
+   "cam": "two:max:kid",
+   "acts": {
+    "kid": {
+     "show": true,
+     "pos": [
+      -5.6,
+      2.6
+     ],
+     "faceTo": "max",
+     "face": "joy"
+    },
+    "max": {
+     "faceTo": "kid",
+     "face": "smile",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Лиза помогла учительнице донести тетради.",
+   "emotion": "warm",
+   "cam": "two:liza:teacher",
+   "acts": {
+    "teacher": {
+     "show": true,
+     "pos": [
+      7,
+      -0.4
+     ],
+     "faceTo": "liza",
+     "face": "smile"
+    },
+    "liza": {
+     "pos": [
+      4.4,
+      0.4
+     ],
+     "faceTo": "teacher",
+     "face": "smile",
+     "pose": "give"
+    },
+    "gosha": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "А Гоша весь день подметал двор. Без всяких чисел.",
+   "emotion": "warm",
+   "cam": "medium:gosha",
+   "acts": {
+    "gosha": {
+     "pos": [
+      9.6,
+      3.4
+     ],
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "give",
+     "show": true
+    }
+   }
+  },
+  {
+   "text": "Наутро числа вернулись. И у всех они выросли!",
+   "emotion": "surprise",
+   "cam": "wide:timur,max,liza,gosha",
+   "flash": true,
+   "chime": true,
+   "acts": {
+    "kid": {
+     "hide": true
+    },
+    "teacher": {
+     "hide": true
+    },
+    "timur": {
+     "pos": [
+      -1,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "label": {
+      "from": 6100,
+      "to": 6600,
+      "heart": true,
+      "color": "#7dff8a",
+      "dur": 2,
+      "delay": 0.8
+     }
+    },
+    "max": {
+     "pos": [
+      -4.4,
+      1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "label": {
+      "from": 100,
+      "to": 350,
+      "heart": true,
+      "color": "#7dff8a",
+      "dur": 2,
+      "delay": 0.8
+     }
+    },
+    "liza": {
+     "pos": [
+      2.4,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "label": {
+      "text": "999 999 999",
+      "heart": true,
+      "color": "#ffe14a",
+      "pop": true,
+      "delay": 0.8
+     }
+    },
+    "gosha": {
+     "pos": [
+      5.8,
+      1.8
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "label": {
+      "from": 1,
+      "to": 120,
+      "heart": true,
+      "color": "#7dff8a",
+      "dur": 2,
+      "delay": 0.8
+     }
+    }
+   }
+  },
+  {
+   "text": "Оказывается, доброта не исчезает, даже когда её никто не считает.",
+   "emotion": "warm",
+   "cam": "close:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Делал бы ты добро, если бы чисел не было? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:timur,max,liza,gosha",
+   "acts": {
+    "timur": {
+     "pose": "wave"
+    },
+    "max": {
+     "pose": "wave"
+    },
+    "liza": {
+     "pose": "cheer"
+    },
+    "gosha": {
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}
