@@ -1,0 +1,45 @@
+{
+ "title": "Торт с секретом",
+ "format": "comedy",
+ "hook": "ТОРТ С СЕКРЕТОМ 😂",
+ "outro": "А ТЫ ПУТАЛ СОЛЬ?",
+ "music": "happy",
+ "location": "home",
+ "time": "day",
+ "highlight": ["ТОРТ", "САХАРА", "БАНКИ", "ОГРОМНЫЙ", "ЗАМЕРЛА", "СЛЕЗАМИ", "СОЛЬ", "МИНУТУ", "ПРОСТУЖЕН", "САХАРОМ"],
+ "cast": {
+  "timur": {"preset": "timur", "pos": [2.2, -2.6], "label": null},
+  "liza":  {"preset": "liza", "pos": [5.8, -2.6], "label": null},
+  "mom":   {"preset": "mom", "pos": [9, 1.4], "hidden": true, "label": null},
+  "dad":   {"preset": "dad", "pos": [-3.6, 0.6], "hidden": true, "label": null}
+ },
+ "props": [
+  {"shape": "box", "size": [0.7, 0.9, 0.7], "color": "#ffffff", "pos": [3, 2.8, -6.6], "from": 0, "to": 2, "location": "home"},
+  {"shape": "box", "size": [0.7, 0.9, 0.7], "color": "#f0f0f0", "pos": [5, 2.8, -6.6], "from": 0, "to": 2, "location": "home"},
+  {"shape": "cake", "pos": [4, 2.85, -6], "from": 3, "to": 8, "location": "home"}
+ ],
+ "lines": [
+  {"text": "Мама уехала на весь день. Мы с Лизой решили испечь ей торт!", "emotion": "excited", "cam": "two:timur:liza",
+   "acts": {"timur": {"faceTo": "liza", "face": "joy", "pose": "point"}, "liza": {"faceTo": "timur", "face": "joy", "pose": "cheer"}}},
+  {"text": "Мука, яйца, молоко и две ложки сахара. Всё по рецепту!", "emotion": "calm", "cam": "wide:timur,liza",
+   "acts": {"timur": {"faceTo": [4, -6], "face": "smile", "pose": "give"}, "liza": {"faceTo": [4, -6], "face": "smile", "pose": "give"}}},
+  {"text": "Лиза перепутала банки. Но никто этого не заметил.", "emotion": "mystery", "cam": "medium:liza", "whoosh": true,
+   "acts": {"liza": {"faceTo": "cam", "face": "smug", "pose": "give"}}},
+  {"text": "Торт получился огромный и красивый!", "emotion": "excited", "cam": "wide:timur,liza", "chime": true,
+   "acts": {"timur": {"faceTo": "cam", "face": "joy", "pose": "cheer"}, "liza": {"faceTo": "cam", "face": "joy", "pose": "cheer"}}},
+  {"text": "Вечером мама откусила кусочек и замерла.", "emotion": "mystery", "cam": "medium:mom", "time": "evening",
+   "acts": {"mom": {"show": true, "pos": [4, -3.4], "faceTo": "cam", "face": "shock", "pose": "give"}, "timur": {"pos": [0.6, -1.6], "faceTo": "mom", "face": "smile", "pose": "idle"}, "liza": {"pos": [7.4, -1.6], "faceTo": "mom", "face": "smile", "pose": "idle"}}},
+  {"text": "Очень вкусно, сказала она со слезами на глазах.", "emotion": "calm", "cam": "close:mom",
+   "acts": {"mom": {"faceTo": "cam", "face": "cry", "faceAfter": [1.4, "smile"], "pose": "idle"}}},
+  {"text": "Тут Лиза поняла: вместо сахара была соль!", "emotion": "surprise", "cam": "close:liza", "boom": true, "shake": true,
+   "acts": {"liza": {"faceTo": "cam", "face": "shock", "pose": "facepalm", "label": {"text": "СОЛЬ?!", "color": "#ff5a5a", "pop": true, "delay": 1.6}}}},
+  {"text": "Папа пришёл с работы и съел весь торт за минуту.", "emotion": "excited", "cam": "medium:dad",
+   "acts": {"liza": {"label": null}, "dad": {"show": true, "pos": [4, -3.2], "faceTo": "cam", "face": "joy", "pose": "give"}, "mom": {"pos": [-1, -0.6], "faceTo": "dad", "face": "shock"}}},
+  {"text": "Лучший торт в моей жизни! Только я сегодня простужен, ничего не чувствую.", "emotion": "excited", "cam": "close:dad", "pitch": -2,
+   "acts": {"dad": {"faceTo": "cam", "face": "joy", "pose": "cheer", "label": {"text": "АПЧХИ!", "color": "#9fd8ff", "pop": true, "delay": 2.6}}}},
+  {"text": "Смеялись мы весь вечер. А на следующий день испекли новый. С сахаром!", "emotion": "warm", "cam": "wide", "chime": true,
+   "acts": {"dad": {"label": null, "pos": [1.6, -1], "faceTo": "cam", "face": "laugh", "pose": "laugh"}, "mom": {"pos": [-2, -0.6], "faceTo": "cam", "face": "laugh", "pose": "laugh"}, "timur": {"pos": [-5.4, -0.2], "faceTo": "cam", "face": "laugh", "pose": "laugh"}, "liza": {"pos": [5, -0.4], "faceTo": "cam", "face": "laugh", "pose": "laugh"}}},
+  {"text": "Путал ты соль и сахар? Признавайся в комментариях.", "emotion": "outro", "cam": "wide",
+   "acts": {"dad": {"pose": "wave", "face": "joy"}, "mom": {"pose": "wave", "face": "joy"}, "timur": {"pose": "cheer", "face": "joy"}, "liza": {"pose": "cheer", "face": "joy"}}}
+ ]
+}
