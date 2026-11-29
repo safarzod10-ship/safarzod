@@ -1,0 +1,353 @@
+{
+ "title": "Монстр под кроватью",
+ "format": "mystery-night",
+ "hook": "ЧТО ПОД КРОВАТЬЮ? 😨",
+ "outro": "А ТЫ БОЯЛСЯ МОНСТРОВ?",
+ "music": "mystery",
+ "location": "home",
+ "time": "night",
+ "labels": false,
+ "highlight": [
+  "ШУРШИТ",
+  "МОНСТР",
+  "ФОНАРИК",
+  "ШОРОХ",
+  "ТЕНЬ",
+  "ПАПА",
+  "ПОДАРКОВ",
+  "НОВОМУ",
+  "МАМЕ",
+  "УДИВЛЕНЫ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    2.4,
+    -1.8
+   ],
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    5,
+    -1.2
+   ],
+   "label": null
+  },
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    -8,
+    -9.6
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "phone",
+   "size": [
+    0.5,
+    0.5,
+    0.9
+   ],
+   "color": "#fff3a0",
+   "holder": "timur",
+   "from": 2,
+   "to": 5
+  },
+  {
+   "shape": "gift",
+   "pos": [
+    -10.2,
+    0.6,
+    -9.8
+   ],
+   "from": 4,
+   "to": 8,
+   "location": "home"
+  },
+  {
+   "shape": "gift",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": "#3a7ad0",
+   "pos": [
+    -6.2,
+    0.5,
+    -9.4
+   ],
+   "from": 4,
+   "to": 8,
+   "location": "home"
+  },
+  {
+   "shape": "gift",
+   "size": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "color": "#37b34a",
+   "pos": [
+    -9,
+    0.45,
+    -8.2
+   ],
+   "from": 4,
+   "to": 8,
+   "location": "home"
+  },
+  {
+   "shape": "gift",
+   "holder": "kid",
+   "from": 9,
+   "to": 10
+  },
+  {
+   "shape": "gift",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color": "#3a7ad0",
+   "holder": "timur",
+   "from": 9,
+   "to": 10
+  }
+ ],
+ "lines": [
+  {
+   "text": "Ночью малыш Даня прибежал ко мне: под кроватью кто-то шуршит!",
+   "emotion": "mystery",
+   "cam": "two:kid:timur",
+   "boom": true,
+   "acts": {
+    "kid": {
+     "faceTo": "timur",
+     "face": "shock",
+     "pose": "shock"
+    },
+    "timur": {
+     "faceTo": "kid",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Там монстр! Я слышал, как он шуршит и сопит!",
+   "emotion": "excited",
+   "cam": "close:kid",
+   "shake": true,
+   "acts": {
+    "kid": {
+     "faceTo": "cam",
+     "face": "cry",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Взял я фонарик, и мы на цыпочках пошли в его комнату.",
+   "emotion": "calm",
+   "cam": "wide:timur,kid",
+   "acts": {
+    "timur": {
+     "moveTo": [
+      -4.4,
+      -5
+     ],
+     "walkTime": 3.6,
+     "face": "neutral",
+     "pose": "give"
+    },
+    "kid": {
+     "moveTo": [
+      -2.4,
+      -4.2
+     ],
+     "walkTime": 3.6,
+     "delay": 0.3,
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Шорох. Тишина. Снова шорох!",
+   "emotion": "excited",
+   "cam": "medium:timur",
+   "whoosh": true,
+   "acts": {
+    "timur": {
+     "faceTo": [
+      -8,
+      -11
+     ],
+     "face": "shock",
+     "pose": "give"
+    },
+    "kid": {
+     "faceTo": [
+      -8,
+      -11
+     ],
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Я посветил за диван... и увидел огромную тень!",
+   "emotion": "surprise",
+   "cam": "wide:dad,timur",
+   "flash": true,
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "dad": {
+     "show": true,
+     "faceTo": "timur",
+     "face": "shock",
+     "pose": "sit"
+    },
+    "timur": {
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Это был папа! С целой горой подарков.",
+   "emotion": "surprise",
+   "cam": "medium:dad",
+   "acts": {
+    "dad": {
+     "pos": [
+      -8,
+      -8.4
+     ],
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shrug"
+    }
+   }
+  },
+  {
+   "text": "Тише, прошептал он. Я прячу подарки к Новому году.",
+   "emotion": "warm",
+   "cam": "close:dad",
+   "pitch": -2,
+   "acts": {
+    "dad": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Даня перестал бояться и захихикал.",
+   "emotion": "warm",
+   "cam": "close:kid",
+   "acts": {
+    "kid": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "laugh"
+    }
+   }
+  },
+  {
+   "text": "Мы поклялись никому не рассказывать. Особенно маме.",
+   "emotion": "warm",
+   "cam": "wide:dad,timur,kid",
+   "acts": {
+    "dad": {
+     "pos": [
+      -6.4,
+      -6.6
+     ],
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "point"
+    },
+    "timur": {
+     "pos": [
+      -3.4,
+      -5
+     ],
+     "faceTo": "cam",
+     "face": "smile"
+    },
+    "kid": {
+     "pos": [
+      -1,
+      -4.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "А в Новый год все так удивлялись подаркам, будто ничего не знали!",
+   "emotion": "excited",
+   "cam": "wide:dad,timur,kid",
+   "time": "day",
+   "chime": true,
+   "acts": {
+    "dad": {
+     "pos": [
+      -1,
+      -2
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "timur": {
+     "pos": [
+      2.2,
+      -2
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "give"
+    },
+    "kid": {
+     "pos": [
+      4.6,
+      -1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Боялся ты монстров под кроватью? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:dad,timur,kid",
+   "acts": {
+    "dad": {
+     "pose": "wave"
+    },
+    "timur": {
+     "pose": "give"
+    },
+    "kid": {
+     "pose": "give"
+    }
+   }
+  }
+ ]
+}
