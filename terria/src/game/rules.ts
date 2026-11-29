@@ -11,6 +11,8 @@ import {
   BUILDER_HUTS,
   BUILDINGS,
   CAP_LEVEL,
+  CUT,
+  FINISH,
   DECOR_HOURS,
   ECONOMY,
   LAND,
@@ -43,6 +45,8 @@ export interface RegionMask {
   h: number;
   build: Uint8Array;
   wood: Uint8Array;
+  /** cells with a standing tree (obstacles) */
+  tree: Uint8Array;
   cells: number;
   start: RegionMaskDTO['start'];
   hall: RegionMaskDTO['hall'];
@@ -54,6 +58,7 @@ export function decodeMask(dto: RegionMaskDTO): RegionMask {
     ...dto,
     build: fromB64(dto.build, (n + 7) >> 3),
     wood: fromB64(dto.wood, (n + 7) >> 3),
+    tree: dto.tree ? fromB64(dto.tree, (n + 7) >> 3) : newBits(n),
   };
 }
 
@@ -125,8 +130,54 @@ export function newCity(regionId: number, name: string, m: RegionMask, now: numb
     createdAt: now,
     actions: 0,
   };
+  // the founders cleared the ground around the town hall; the rest of the plot keeps its trees
+  const cut = newBits(m.w * m.h);
+  for (let y = m.hall.y - 3; y < m.hall.y + hs + 3; y++)
+    for (let x = m.hall.x - 3; x < m.hall.x + hs + 3; x++) {
+      const i = cellIndex(m, x, y);
+      if (i >= 0) setBit(cut, i);
+    }
+  c.cut = toB64(cut);
   placeHuts(c, m, 1);
   return c;
+}
+
+// ---------------------------------------------------------------- trees
+
+export function cutBits(c: CityState, m: RegionMask): Uint8Array {
+  return c.cut ? fromB64(c.cut, (m.w * m.h + 7) >> 3) : newBits(m.w * m.h);
+}
+/** A tree still stands in this cell (index into the region bbox). */
+export function treeAt(m: RegionMask, cut: Uint8Array, i: number): boolean {
+  return i >= 0 && getBit(m.tree, i) && !getBit(cut, i);
+}
+export function cutCost(c: CityState): Cost {
+  return { coins: CUT.coinsPerTh * c.th };
+}
+/** What cutting the tree in cell i gives (the same for everyone: it depends only on the cell). */
+export function cutReward(m: RegionMask, i: number): { wood: number; crystals: number } {
+  let h = Math.imul(m.id + 1, 0x9e3779b1) ^ Math.imul(i + 7, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = (h ^ (h >>> 12)) >>> 0;
+  return {
+    wood: CUT.wood + (h % (CUT.woodSpread + 1)),
+    crystals: ((h >>> 8) % CUT.crystalEvery === 0 ? 1 + ((h >>> 16) % 3) : 0),
+  };
+}
+/** Crystals to finish what is left of a construction right now. */
+export function finishCost(msLeft: number): number {
+  if (msLeft <= 0) return 0;
+  return Math.max(1, Math.ceil(Math.pow(msLeft / 60_000, FINISH.exp) * FINISH.k));
+}
+/** Clear every tree under a footprint (used when the game itself places something). */
+function clearUnder(c: CityState, m: RegionMask, x: number, y: number, s: number): void {
+  const cut = cutBits(c, m);
+  for (let yy = y; yy < y + s; yy++)
+    for (let xx = x; xx < x + s; xx++) {
+      const i = cellIndex(m, xx, yy);
+      if (i >= 0) setBit(cut, i);
+    }
+  c.cut = toB64(cut);
 }
 
 /** The free builder hut (and, for old cities, the builders bought before huts): next to the town hall. */
@@ -135,6 +186,7 @@ function placeHuts(c: CityState, m: RegionMask, want: number): void {
     const p = freeSpot(c, m, 'builder');
     if (!p) return;
     c.buildings.push({ id: c.nextId++, t: 'builder', x: p.x, y: p.y, lvl: 1, until: 0 });
+    clearUnder(c, m, p.x, p.y, 1);
   }
 }
 
@@ -348,6 +400,7 @@ export function builderCount(c: CityState): number {
 export function busyBuilders(c: CityState, now: number): number {
   let n = c.thUntil > now ? 1 : 0;
   for (const b of c.buildings) if (b.until > now && !isInstant(b.t)) n++;
+  for (const j of c.cutting ?? []) if (j.until > now) n++;
   return n;
 }
 /** Highest level any building may reach at the current town hall (for summaries). */
@@ -418,7 +471,7 @@ export function cityStats(c: CityState, _m?: RegionMask | null): CityStats {
 }
 
 /** Finish everything that completed by `t`. */
-function completeUntil(c: CityState, t: number): void {
+function completeUntil(c: CityState, t: number, m: RegionMask | null): void {
   for (const b of c.buildings)
     if (b.until && b.until <= t) {
       b.lvl++;
@@ -433,11 +486,26 @@ function completeUntil(c: CityState, t: number): void {
     const hall = c.buildings.find((b) => b.t === 'townhall');
     if (hall) hall.lvl = c.th;
   }
+  if (c.cutting?.length && m) {
+    const done = c.cutting.filter((j) => j.until <= t);
+    if (done.length) {
+      const cut = cutBits(c, m);
+      for (const j of done) {
+        setBit(cut, j.i);
+        const r = cutReward(m, j.i);
+        c.res.wood += r.wood;
+        c.crystals += r.crystals;
+      }
+      c.cut = toB64(cut);
+      c.cutting = c.cutting.filter((j) => j.until > t);
+    }
+  }
 }
 function nextCompletion(c: CityState, after: number): number {
   let t = Infinity;
   for (const b of c.buildings) if (b.until > after && b.until < t) t = b.until;
   if (c.thUntil > after && c.thUntil < t) t = c.thUntil;
+  for (const j of c.cutting ?? []) if (j.until > after && j.until < t) t = j.until;
   return t;
 }
 
@@ -453,11 +521,11 @@ export function advance(c: CityState, now: number, m: RegionMask | null): void {
   let t = c.tick;
   if (now - t > cap) {
     // only the last `cap` hours produce; complete what finished before that
-    completeUntil(c, now - cap);
+    completeUntil(c, now - cap, m);
     t = now - cap;
   }
   while (t < now) {
-    completeUntil(c, t);
+    completeUntil(c, t, m);
     const step = Math.min(now, t + HOUR, nextCompletion(c, t));
     const h = (step - t) / HOUR;
     const s = cityStats(c, m);
@@ -471,7 +539,7 @@ export function advance(c: CityState, now: number, m: RegionMask | null): void {
     else if (free < 0) c.pop = Math.max(START.pop, s.housing);
     t = step;
   }
-  completeUntil(c, now);
+  completeUntil(c, now, m);
   c.tick = now;
   const d = dayNumber(now);
   if (d !== c.day) {
@@ -497,17 +565,29 @@ export function occupancy(c: CityState, m: RegionMask, ignoreId = -1): Uint8Arra
   return occ;
 }
 
-export function placementError(c: CityState, m: RegionMask, t: BuildingType, x: number, y: number, owned?: Uint8Array, occ?: Uint8Array): string | null {
+export function placementError(
+  c: CityState,
+  m: RegionMask,
+  t: BuildingType,
+  x: number,
+  y: number,
+  owned?: Uint8Array,
+  occ?: Uint8Array,
+  cut?: Uint8Array,
+): string | null {
   const s = BUILDINGS[t].size;
   const own = owned ?? ownedBits(c, m);
   const busy = occ ?? occupancy(c, m);
+  const felled = cut ?? cutBits(c, m);
+  let trees = false;
   for (let yy = y; yy < y + s; yy++)
     for (let xx = x; xx < x + s; xx++) {
       const i = cellIndex(m, xx, yy);
       if (i < 0 || !getBit(own, i)) return 'not_owned';
       if (getBit(busy, i)) return 'occupied';
+      if (treeAt(m, felled, i)) trees = true;
     }
-  return null;
+  return trees ? 'trees' : null;
 }
 
 // ---------------------------------------------------------------- actions
@@ -532,6 +612,9 @@ export const ERRORS: Record<string, string> = {
   already: 'Уже куплено',
   too_many: 'Слишком много за раз',
   too_many_buildings: 'Больше таких зданий сейчас нельзя: нужна ратуша выше',
+  trees: 'Мешают деревья: сначала срубите их',
+  no_tree: 'Здесь нет дерева',
+  not_busy: 'Здесь ничего не строится',
 };
 
 export function applyAction(c: CityState, a: Action, m: RegionMask, now: number): ActionResult {
@@ -576,6 +659,36 @@ export function applyAction(c: CityState, a: Action, m: RegionMask, now: number)
       if (err) return fail(err);
       b.x = a.x;
       b.y = a.y;
+      break;
+    }
+    case 'cut': {
+      const i = a.i;
+      if (!Number.isInteger(i) || i < 0 || i >= m.w * m.h) return fail('no_tree');
+      if (!getBit(ownedBits(c, m), i)) return fail('not_owned');
+      if (!treeAt(m, cutBits(c, m), i)) return fail('no_tree');
+      if ((c.cutting ?? []).some((j) => j.i === i)) return fail('busy');
+      if (busyBuilders(c, now) >= builderCount(c)) return fail('no_builder');
+      const cost = cutCost(c);
+      if (!canAfford(c, cost)) return fail('no_money');
+      pay(c, cost);
+      c.cutting = [...(c.cutting ?? []), { i, until: now + CUT.seconds * 1000 }];
+      break;
+    }
+    case 'finish': {
+      let left = 0;
+      if (a.id === 0) left = c.thUntil - now;
+      else {
+        const b = c.buildings.find((x) => x.id === a.id);
+        if (!b) return fail('not_found');
+        left = b.until - now;
+      }
+      if (left <= 0) return fail('not_busy');
+      const price = finishCost(left);
+      if (c.crystals < price) return fail('no_crystals');
+      c.crystals -= price;
+      if (a.id === 0) c.thUntil = now;
+      else c.buildings.find((x) => x.id === a.id)!.until = now;
+      completeUntil(c, now, m);
       break;
     }
     case 'demolish': {

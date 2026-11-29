@@ -351,14 +351,14 @@ export class MockTransport implements Transport {
   private async publicCity(id: number): Promise<PublicCity> {
     const me = this.db.city;
     if (me && me.regionId === id)
-      return { regionId: id, name: me.name, owner: 'Мэр', th: me.th, pop: Math.floor(me.pop), status: 'active', buildings: me.buildings, owned: me.owned };
+      return { regionId: id, name: me.name, owner: 'Мэр', th: me.th, pop: Math.floor(me.pop), status: 'active', buildings: me.buildings, owned: me.owned, cut: me.cut };
     const hit = this.npcCities.get(id);
     if (hit) return hit;
     const npc = this.db.npc.find((c) => c.r === id);
     if (!npc) throw new ApiError(404, 'not_found', 'Город не найден');
     const m = await this.mask(id);
     const c = grow(newCity(id, npc.n, m, 0), m, npc.th, id);
-    const pub: PublicCity = { regionId: id, name: npc.n, owner: 'Игрок', th: npc.th, pop: npc.pop, status: 'active', buildings: c.buildings, owned: c.owned };
+    const pub: PublicCity = { regionId: id, name: npc.n, owner: 'Игрок', th: npc.th, pop: npc.pop, status: 'active', buildings: c.buildings, owned: c.owned, cut: c.cut };
     this.npcCities.set(id, pub);
     return pub;
   }
@@ -413,6 +413,8 @@ function grow(c: CityState, m: RegionMask, th: number, seed: number): CityState 
     }
   c.owned = toB64(owned);
   c.ownedCount = count;
+  // a demo village has its trees cleared already
+  c.cut = toB64(new Uint8Array(owned.length).fill(255));
   const plan: BuildingType[] = [
     'house', 'mine', 'farm', 'house', 'warehouse', 'treasury', 'square', 'house', 'post', 'mine', 'school', 'lamp', 'house',
     'hospital', 'bench', 'house', 'farm', 'flowerbed', 'house', 'warehouse', 'mine', 'gazebo', 'house', 'treasury', 'house',

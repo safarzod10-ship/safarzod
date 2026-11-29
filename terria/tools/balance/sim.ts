@@ -47,6 +47,7 @@ const mask: RegionMask = {
   h: W,
   build: new Uint8Array(Math.ceil((W * W) / 8)).fill(255),
   wood: new Uint8Array(Math.ceil((W * W) / 8)),
+  tree: new Uint8Array(Math.ceil((W * W) / 8)),
   cells: W * W,
   start: { x: 1000 + 41, y: 1000 + 41, w: 9, h: 9 },
   hall: { x: 1000 + 44, y: 1000 + 44 },

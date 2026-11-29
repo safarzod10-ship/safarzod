@@ -53,7 +53,8 @@ export class Store {
   }
   private emit(): void {
     if (this.city) {
-      const key = `${this.city.owned.length}:${this.city.ownedCount}:${this.city.buildings.map((b) => `${b.id}.${b.lvl}.${b.until ? 1 : 0}`).join(',')}:${this.city.th}`;
+      const c = this.city;
+      const key = `${c.owned.length}:${c.ownedCount}:${c.buildings.map((b) => `${b.id}.${b.x}.${b.y}.${b.lvl}.${b.until ? 1 : 0}`).join(',')}:${c.th}:${c.cut ?? ''}:${(c.cutting ?? []).length}`;
       if (key !== this.lastLayoutKey) {
         this.lastLayoutKey = key;
         this.layoutVersion++;

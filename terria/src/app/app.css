@@ -242,6 +242,52 @@
   color: #ff9c84;
 }
 
+/* left column of the HUD: the village badge and the builders */
+.t-hud__left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 56%;
+}
+.t-hud__left .t-badge {
+  max-width: 100%;
+}
+.t-builders {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(27, 52, 39, 0.96), rgba(12, 26, 19, 0.96));
+  box-shadow: var(--rim), 0 4px 10px rgba(3, 10, 6, 0.35);
+  cursor: pointer;
+}
+.t-builders .ic {
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, var(--brass-hi), var(--brass) 60%, var(--brass-lo));
+  color: var(--pine-0);
+  stroke-width: 2.2;
+  box-sizing: border-box;
+}
+.t-builders small {
+  font-size: 11.5px;
+  color: var(--ivory-2);
+}
+.t-builders b {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.t-builders.is-busy b {
+  color: #ff9c84;
+}
+
 /* resources: a column of capsules, each with its storage gauge */
 .t-res {
   display: flex;
@@ -946,6 +992,171 @@
 }
 .t-mode__tools .t-btn {
   flex: 1;
+}
+
+/* the action bar of a selected building or tree (as in Clash of Clans) */
+.t-act {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--nav-h) + var(--bottom) + 42px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  transform: translateY(30px);
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s;
+  z-index: 2;
+}
+.t-act.is-open {
+  transform: none;
+  opacity: 1;
+}
+.t-act.is-open .t-act__row {
+  pointer-events: auto;
+}
+.t-act__head {
+  text-align: center;
+  padding: 4px 14px 5px;
+  border-radius: 14px;
+  background: rgba(12, 26, 19, 0.86);
+  box-shadow: var(--rim);
+}
+.t-act__head b {
+  display: block;
+  font-family: var(--place);
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--brass-hi);
+  line-height: 1.15;
+}
+.t-act__head small {
+  display: block;
+  font-size: 12px;
+  color: var(--ivory-2);
+}
+.t-act__row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.t-actbtn {
+  width: 78px;
+  min-height: 78px;
+  border: 0;
+  border-radius: 20px;
+  padding: 6px 4px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--ivory);
+  background: linear-gradient(180deg, var(--pine-3), var(--pine));
+  box-shadow: var(--rim), 0 4px 0 var(--pine-0), 0 8px 16px rgba(3, 10, 6, 0.4);
+  cursor: pointer;
+}
+.t-actbtn:active {
+  transform: translateY(3px);
+  box-shadow: var(--rim), 0 1px 0 var(--pine-0), 0 4px 10px rgba(3, 10, 6, 0.4);
+}
+.t-actbtn[disabled] {
+  opacity: 0.55;
+  transform: none;
+}
+.t-actbtn__ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: radial-gradient(circle at 38% 28%, #6fa0c8, #3f6f99 70%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+}
+.t-actbtn__ic .ic {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.3;
+}
+.t-actbtn.is-up .t-actbtn__ic {
+  background: radial-gradient(circle at 38% 28%, var(--leaf-hi), var(--leaf) 70%);
+}
+.t-actbtn.is-gem .t-actbtn__ic {
+  background: radial-gradient(circle at 38% 28%, #c4b9ff, #7d6cf0 70%);
+}
+.t-actbtn.is-cut .t-actbtn__ic {
+  background: radial-gradient(circle at 38% 28%, #e0a36a, #a5612c 70%);
+}
+.t-actbtn__l {
+  font-size: 12px;
+  font-weight: 750;
+}
+.t-actbtn__sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ivory-2);
+  line-height: 1.1;
+}
+.t-actbtn__sub .t-cost {
+  gap: 1px 5px;
+  font-size: 11px;
+  justify-content: center;
+}
+.t-actbtn__sub .ic {
+  width: 12px;
+  height: 12px;
+  vertical-align: -2px;
+}
+.t-app.has-act .t-side {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* a timer over a construction: time left and a brass bar */
+.t-pin.t-timer {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.t-timer b {
+  padding: 2px 8px;
+  border-radius: 9px;
+  background: rgba(12, 26, 19, 0.88);
+  box-shadow: var(--rim);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ivory);
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(3, 10, 6, 0.6);
+}
+.t-timer__bar {
+  display: block;
+  width: 64px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(12, 26, 19, 0.88);
+  box-shadow: 0 0 0 1px rgba(240, 207, 122, 0.4);
+  overflow: hidden;
+}
+.t-timer__bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, var(--leaf-hi), var(--leaf));
+  transform-origin: left;
+}
+/* the tutorial's ring over a tree */
+.t-pin.t-hint {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px var(--brass-hi), 0 0 18px 4px rgba(240, 207, 122, 0.6);
+  animation: t-ring 1.4s ease-in-out infinite;
 }
 
 /* things pinned to the map: confirm buttons over a building, price tags on land */

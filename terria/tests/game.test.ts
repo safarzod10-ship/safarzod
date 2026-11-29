@@ -8,6 +8,10 @@ import {
   applyAction,
   buildingCost,
   builderCount,
+  cutBits,
+  cutCost,
+  finishCost,
+  treeAt,
   cityStats,
   decodeMask,
   landCost,
@@ -129,6 +133,56 @@ describe.skipIf(!haveMasks)('city rules', () => {
     expect(city.buildings.filter((b) => b.t === 'builder').length).toBe(2);
     expect(builderCount(city)).toBe(2);
   });
+  it('trees block building until a builder cuts them, and pay wood back', () => {
+    // a region with forest in its starter plot
+    let m: RegionMask | null = null;
+    let c: ReturnType<typeof newCity> | null = null;
+    let tree = -1;
+    for (let id = 0; id < 1000 && tree < 0; id++) {
+      const mm = mask(id);
+      const cc = newCity(id, 'Тест', mm, 0);
+      const owned = ownedBits(cc, mm);
+      const cut = cutBits(cc, mm);
+      for (let i = 0; i < mm.w * mm.h; i++)
+        if (getBit(owned, i) && treeAt(mm, cut, i)) {
+          m = mm;
+          c = cc;
+          tree = i;
+          break;
+        }
+    }
+    expect(tree).toBeGreaterThanOrEqual(0);
+    const x = (tree % m!.w) + m!.x0;
+    const y = Math.floor(tree / m!.w) + m!.y0;
+    expect(placementError(c!, m!, 'bench', x, y)).toBe('trees');
+    expect(applyAction(c!, { type: 'build', t: 'bench', x, y }, m!, 0)).toEqual({ ok: false, error: 'trees' });
+    const wood0 = c!.res.wood;
+    const coins0 = c!.res.coins;
+    expect(applyAction(c!, { type: 'cut', i: tree }, m!, 0)).toEqual({ ok: true });
+    expect(c!.res.coins).toBe(coins0 - cutCost(c!).coins!);
+    // the one builder is busy cutting
+    expect(applyAction(c!, { type: 'cut', i: tree }, m!, 0)).toEqual({ ok: false, error: 'busy' });
+    advance(c!, 60_000, m!);
+    expect(treeAt(m!, cutBits(c!, m!), tree)).toBe(false);
+    expect(c!.res.wood).toBeGreaterThan(wood0);
+    expect(applyAction(c!, { type: 'build', t: 'bench', x, y }, m!, 60_000)).toEqual({ ok: true });
+  });
+
+  it('finishes a construction at once for crystals', () => {
+    const m = mask();
+    const c = newCity(0, 'Тест', m, 0);
+    const p = spot(c, m, 'mine')!;
+    expect(applyAction(c, { type: 'build', t: 'mine', ...p }, m, 0)).toEqual({ ok: true });
+    const mine = c.buildings.at(-1)!;
+    expect(applyAction(c, { type: 'finish', id: mine.id }, m, 1000)).toEqual({ ok: false, error: 'no_crystals' });
+    c.crystals = 50;
+    expect(applyAction(c, { type: 'finish', id: mine.id }, m, 1000)).toEqual({ ok: true });
+    expect(mine.lvl).toBe(1);
+    expect(c.crystals).toBeLessThan(50);
+    expect(finishCost(24 * 3_600_000)).toBeGreaterThan(150);
+    expect(finishCost(60_000)).toBe(1);
+  });
+
   it('sells land only next to the city', () => {
     const m = mask();
     const c = newCity(0, 'Тест', m, 0);

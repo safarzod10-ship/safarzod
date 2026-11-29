@@ -186,6 +186,21 @@ export const LEVEL_HOURS = [0.005, 0.15, 0.6, 1.6, 3.3, 5.5, 8.8, 12, 17, 23];
 /** Decorations and huts are placed almost at once. */
 export const DECOR_HOURS = 0.005;
 
+/** Trees on owned land are obstacles: a builder cuts one at a time. */
+export const CUT = {
+  /** coins per town hall level */
+  coinsPerTh: 15,
+  seconds: 8,
+  /** wood a cut tree gives: base + up to `woodSpread` more */
+  wood: 18,
+  woodSpread: 22,
+  /** one tree in `crystalEvery` hides 1..3 crystals */
+  crystalEvery: 6,
+};
+
+/** Finishing a construction at once costs crystals: ceil(minutes ^ exp * k), at least 1. */
+export const FINISH = { exp: 0.78, k: 0.85 };
+
 /** Crystal price of the n-th builder hut (the first is free). */
 export const BUILDER_HUTS = [0, 250, 500, 1000, 2000];
 

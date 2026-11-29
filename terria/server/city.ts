@@ -149,7 +149,7 @@ export async function publicCity(env: Env, regionId: number, now: number): Promi
       .bind(regionId)
       .first<{ region_id: number; name: string; th: number; pop: number; status: 'active' | 'abandoned'; data: string; owner: string }>();
     if (!row) throw new ApiFail(404, 'not_found');
-    const data = JSON.parse(row.data) as { buildings: PublicCity['buildings']; owned: string };
+    const data = JSON.parse(row.data) as { buildings: PublicCity['buildings']; owned: string; cut?: string };
     // a city of the first roster that has not been opened since: show what still exists
     const renamed: Record<string, BuildingType> = { park: 'square', statue: 'monument' };
     data.buildings = data.buildings
@@ -164,6 +164,7 @@ export async function publicCity(env: Env, regionId: number, now: number): Promi
       status: row.status,
       buildings: data.buildings,
       owned: data.owned,
+      cut: data.cut,
     };
   });
 }

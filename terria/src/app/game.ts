@@ -4,11 +4,24 @@
  * modes (placing a building, buying land), the tutorial and the UI shell.
  */
 import type { CameraView } from '../camera/CameraController.ts';
-import { BUILDINGS, CELL_M, type BuildingType } from '../game/config.ts';
+import { BUILDINGS, CELL_M, CUT, TOWNHALL, type BuildingType } from '../game/config.ts';
+import { getBit, setBit } from '../game/bits.ts';
 import {
   buildBlock,
+  buildHours,
+  buildingCost,
+  builderCount,
+  busyBuilders,
+  canAfford,
   cityStats,
+  cutBits,
+  cutCost,
+  cutReward,
   ERRORS,
+  finishCost,
+  freeSpot,
+  maxLevelAt,
+  treeAt,
   landCost,
   landCrystals,
   ownedBits,
@@ -26,7 +39,8 @@ import { LandFog } from './city/LandFog.ts';
 import { OthersLayer, type RegionIndexEntry } from './city/OthersLayer.ts';
 import { frontierPlots, Ghost, PlacementGrid, PlotsOverlay, type Plot } from './city/tools.ts';
 import type { Game } from './context.ts';
-import { btn, h, int, num, plural } from './dom.ts';
+import { btn, duration, h, int, num, plural } from './dom.ts';
+import { costLine } from './ui/bits.ts';
 import { RES_SVG, UI_SVG } from './icons.ts';
 import { Store, errorText } from './store.ts';
 import { haptic, openInvoice, tg, tgUserName, watchSafeArea } from './tg.ts';
@@ -37,7 +51,7 @@ import { marketScreen } from './ui/market.ts';
 import { otherCityScreen, treasuryScreen } from './ui/misc.ts';
 import { showOnboarding } from './ui/onboarding.ts';
 import { profileScreen } from './ui/profile.ts';
-import { Shell, type Tab } from './ui/shell.ts';
+import { Shell, type ActButton, type Tab } from './ui/shell.ts';
 import { Tutorial } from './ui/tutorial.ts';
 import './app.css';
 
@@ -73,6 +87,11 @@ export class TerriaGame implements Game {
   private worldBtn: HTMLButtonElement | null = null;
   private worldOpen: boolean | null = null;
   private drag: { dx: number; dy: number; moved: boolean } | null = null;
+  /** a press on the selected building: becomes a move once the finger travels */
+  private press: { id: number; x: number; y: number; dx: number; dy: number } | null = null;
+  private selected: { kind: 'building'; id: number } | { kind: 'tree'; i: number } | null = null;
+  private readonly timers = new Map<string, HTMLElement>();
+  private hint: HTMLElement | null = null;
   readonly tutorial: Tutorial;
 
   constructor(map: MapApp, root: HTMLElement, api: Api, perfToggle: () => void) {
@@ -182,18 +201,21 @@ export class TerriaGame implements Game {
     if (this.store.layoutVersion !== this.renderedLayout) {
       this.renderedLayout = this.store.layoutVersion;
       const owned = ownedBits(c, m);
-      this.city.set(owned, c.buildings, this.store.now());
+      this.city.set(owned, c.buildings, this.store.now(), cutBits(c, m));
       // newly bought land: the fog lifts from it
       this.fog?.set(m, owned, this.lastOwned >= 0 && c.ownedCount > this.lastOwned);
       this.lastOwned = c.ownedCount;
       this.updateClearings();
       if (this.mode.kind === 'expand') this.redrawExpand();
       if (this.mode.kind === 'build') {
-        this.grid.draw(m, owned, occupancy(c, m, this.mode.moveId ?? -1));
+        this.grid.draw(m, owned, this.blocked(c, m, this.mode.moveId ?? -1));
         this.placeGhost(false);
       }
       this.map.wake();
     }
+    this.shell.setBuilders(busyBuilders(c, this.store.now()), builderCount(c));
+    this.updateTimers();
+    this.refreshSelection();
     const s = cityStats(c, m);
     this.shell.setTop({
       name: c.name,
@@ -236,10 +258,8 @@ export class TerriaGame implements Game {
   /** Once a second: economy prediction, timers, progress bars. */
   private second(): void {
     this.store.tick();
-    if (this.city?.hasConstruction) {
-      this.city.drawBars(this.store.now());
-      this.map.wake();
-    }
+    this.updateTimers();
+    this.refreshSelection();
     this.shell.refresh();
     this.tutorial.update();
   }
@@ -253,6 +273,14 @@ export class TerriaGame implements Game {
   private updateClearings(): void {
     const own = this.city?.clearings() ?? [];
     this.map.scene.trees.setClearings([...own, ...this.others.clearings()]);
+  }
+
+  /** Cells a new building cannot take: other buildings and standing trees. */
+  private blocked(c: CityState, m: RegionMask, ignoreId: number): Uint8Array {
+    const occ = occupancy(c, m, ignoreId);
+    const cut = cutBits(c, m);
+    for (let i = 0; i < m.w * m.h; i++) if (treeAt(m, cut, i)) setBit(occ, i);
+    return occ;
   }
 
   bind(): void {
@@ -271,6 +299,20 @@ export class TerriaGame implements Game {
     });
     // a building being placed follows the finger
     vp.on('pointerdown', (e) => {
+      if (this.mode.kind === 'none' && this.selected?.kind === 'building') {
+        const b = this.store.city?.buildings.find((x) => x.id === (this.selected as { id: number }).id);
+        const p = this.map.camera.screenToWorld(e.global.x, e.global.y);
+        if (b && !b.until) {
+          const s = BUILDINGS[b.t].size;
+          const fx = p.x / CELL_M - b.x;
+          const fy = p.y / CELL_M - b.y;
+          if (fx >= -0.2 && fy >= -0.2 && fx <= s + 0.2 && fy <= s + 0.2) {
+            this.press = { id: b.id, x: e.global.x, y: e.global.y, dx: fx, dy: fy };
+            vp.plugins.pause('drag');
+          }
+        }
+        return;
+      }
       if (this.mode.kind !== 'build') return;
       const p = this.map.camera.screenToWorld(e.global.x, e.global.y);
       const s = BUILDINGS[this.mode.t].size;
@@ -282,6 +324,17 @@ export class TerriaGame implements Game {
       vp.plugins.pause('drag');
     });
     vp.on('pointermove', (e) => {
+      if (this.press && !this.drag) {
+        // the finger moved far enough: pick the building up
+        if (Math.hypot(e.global.x - this.press.x, e.global.y - this.press.y) < 8) return;
+        const b = this.store.city?.buildings.find((x) => x.id === this.press!.id);
+        const press = this.press;
+        this.press = null;
+        if (!b) return;
+        this.startBuild(b.t, b.id, true);
+        vp.plugins.pause('drag');
+        this.drag = { dx: press.dx, dy: press.dy, moved: true };
+      }
       if (!this.drag || this.mode.kind !== 'build') return;
       const p = this.map.camera.screenToWorld(e.global.x, e.global.y);
       const cx = Math.round(p.x / CELL_M - this.drag.dx);
@@ -295,10 +348,18 @@ export class TerriaGame implements Game {
       this.placeGhost(false);
     });
     const stop = (): void => {
+      if (this.press) {
+        this.press = null;
+        vp.plugins.resume('drag');
+      }
       if (!this.drag) return;
       vp.plugins.resume('drag');
       if (!this.drag.moved) this.drag = null;
-      else window.setTimeout(() => (this.drag = null), 0);
+      else {
+        window.setTimeout(() => (this.drag = null), 0);
+        // a building carried to a good spot is put down at once (as in Clash of Clans)
+        if (this.mode.kind === 'build' && this.mode.moveId !== undefined && this.okBtn && !this.okBtn.disabled) this.confirmBuild();
+      }
     };
     vp.on('pointerup', stop);
     vp.on('pointerupoutside', stop);
@@ -351,8 +412,22 @@ export class TerriaGame implements Game {
     const b = this.city?.pick(wx, wy);
     if (b) {
       haptic.tap();
-      if (b.t === 'townhall') this.openTab('city');
-      else this.openBuilding(b.id);
+      this.select({ kind: 'building', id: b.id });
+      return;
+    }
+    const c = this.store.city;
+    if (c && m) {
+      const x = Math.floor(wx / CELL_M) - m.x0;
+      const y = Math.floor(wy / CELL_M) - m.y0;
+      const i = x >= 0 && y >= 0 && x < m.w && y < m.h ? y * m.w + x : -1;
+      if (i >= 0 && getBit(ownedBits(c, m), i) && treeAt(m, cutBits(c, m), i)) {
+        haptic.tap();
+        this.select({ kind: 'tree', i });
+        return;
+      }
+    }
+    if (this.selected) {
+      this.select(null);
       return;
     }
     if (this.worldOpen) {
@@ -443,11 +518,13 @@ export class TerriaGame implements Game {
   }
 
   // ------------------------------------------------------------------ build mode
-  startBuild(t: BuildingType, moveId?: number): void {
+  startBuild(t: BuildingType, moveId?: number, fromDrag = false): void {
     const c = this.store.city;
     const m = this.store.mask;
     if (!c || !m) return;
     this.endMode();
+    this.select(null);
+    if (moveId !== undefined) this.city?.setMoving(moveId);
     const moving = moveId !== undefined ? c.buildings.find((b) => b.id === moveId) : undefined;
     this.mode = { kind: 'build', t, cx: moving?.x ?? 0, cy: moving?.y ?? 0, pinned: !!moving, moveId };
     const d = BUILDINGS[t];
@@ -455,7 +532,7 @@ export class TerriaGame implements Game {
     this.shell.openMode(moving ? `${d.name}: новое место` : d.name, () => this.endMode());
     this.shell.root.classList.add('is-placing');
     this.ghost.show(t, moving?.lvl ?? 1);
-    this.grid.draw(m, ownedBits(c, m), occupancy(c, m, moveId ?? -1));
+    this.grid.draw(m, ownedBits(c, m), this.blocked(c, m, moveId ?? -1));
     // ✓ and ✗ right under the building
     const pin = h('div', 't-pin t-confirm', this.shell.pins);
     btn(pin, 'no', UI_SVG.close, () => {
@@ -466,7 +543,7 @@ export class TerriaGame implements Game {
     this.okBtn.setAttribute('aria-label', moving ? 'Поставить' : 'Построить');
     this.confirmPin = pin;
     const v = this.map.camera.getView();
-    if (moving) this.map.camera.flyTo((moving.x + d.size / 2) * CELL_M, (moving.y + d.size / 2) * CELL_M + 30, Math.max(1, v.scale), true);
+    if (moving && !fromDrag) this.map.camera.flyTo((moving.x + d.size / 2) * CELL_M, (moving.y + d.size / 2) * CELL_M + 30, Math.max(1, v.scale), true);
     else if (v.scale < 0.8) this.flyToCity(false, 1.05);
     if (!moving) {
       // start on the free spot nearest to the middle of the screen
@@ -475,6 +552,7 @@ export class TerriaGame implements Game {
       const cx = Math.floor(p.x / CELL_M - d.size / 2 + 0.5);
       const cy = Math.floor(p.y / CELL_M - d.size / 2 + 0.5);
       const spot = placementError(c, m, t, cx, cy) ? nearestFreeSpot(c, m, t, cx, cy) : { x: cx, y: cy };
+      if (!spot) this.shell.toast('Свободного места нет: срубите деревья или купите землю', true);
       this.mode.cx = spot?.x ?? cx;
       this.mode.cy = spot?.y ?? cy;
       this.mode.pinned = true;
@@ -517,6 +595,9 @@ export class TerriaGame implements Game {
     } else if (err === 'occupied') {
       msg.textContent = 'Место занято. Перетащите здание на светлые клетки.';
       msg.classList.add('bad');
+    } else if (err === 'trees') {
+      msg.textContent = 'Мешают деревья. Срубите их (нажмите на дерево) или выберите другое место.';
+      msg.classList.add('bad');
     } else if (block === 'no_builder') {
       msg.textContent = 'Все строители заняты — дождитесь окончания стройки.';
       msg.classList.add('bad');
@@ -532,9 +613,11 @@ export class TerriaGame implements Game {
     this.map.wake();
   }
 
-  /** Keep the map-pinned DOM bits (✓/✗, price tags) on their spots. */
+  /** Keep the map-pinned DOM bits (✓/✗, price tags, timers) on their spots. */
   private placePins(): void {
     const cam = this.map.camera;
+    this.placeTimers();
+    this.placeHint();
     if (this.confirmPin && this.mode.kind === 'build') {
       const s = BUILDINGS[this.mode.t].size;
       // the lowest corner of the footprint on screen, a little below it
@@ -567,6 +650,262 @@ export class TerriaGame implements Game {
     const instant = BUILDINGS[t].category === 'decor' || t === 'builder';
     this.shell.toast(moveId !== undefined ? `${BUILDINGS[t].name}: на новом месте` : instant ? `${BUILDINGS[t].name}: готово` : `${BUILDINGS[t].name}: стройка началась`);
     this.endMode();
+  }
+
+  // ------------------------------------------------------------------ selection (as in Clash of Clans)
+  /** Select a building or a tree: a brass outline and the action bar; null clears it. */
+  select(sel: { kind: 'building'; id: number } | { kind: 'tree'; i: number } | null): void {
+    this.selected = sel;
+    if (!sel) {
+      this.city?.select(null, 1);
+      this.shell.hideActions();
+      this.map.wake();
+      this.tutorial.update();
+      return;
+    }
+    if (this.shell.sheetOpen) this.shell.closeSheet();
+    this.refreshSelection(true);
+    this.tutorial.update();
+  }
+
+  /** Redraw the outline and the buttons of the selection (costs and timers change). */
+  private refreshSelection(force = false): void {
+    const sel = this.selected;
+    const c = this.store.city;
+    const m = this.store.mask;
+    if (!sel || !c || !m || this.mode.kind !== 'none') return;
+    if (!force && !this.shell.actionsOpen) return;
+    const now = this.store.now();
+    const scale = this.map.camera.getView().scale;
+    const free = busyBuilders(c, now) < builderCount(c);
+    if (sel.kind === 'tree') {
+      if (!treeAt(m, cutBits(c, m), sel.i)) return this.select(null);
+      const x = (sel.i % m.w) + m.x0;
+      const y = Math.floor(sel.i / m.w) + m.y0;
+      this.city?.select({ x, y, size: 1 }, scale);
+      const job = (c.cutting ?? []).find((j) => j.i === sel.i);
+      const r = cutReward(m, sel.i);
+      const cost = cutCost(c);
+      const buttons: ActButton[] = [];
+      if (!job)
+        buttons.push({
+          icon: UI_SVG.axe,
+          label: 'Срубить',
+          sub: costHtml(cost, c),
+          kind: 'cut',
+          act: 'cut',
+          disabled: !free || !canAfford(c, cost),
+          onClick: () => this.cutTree(sel.i),
+        });
+      this.shell.showActions(
+        'Дерево',
+        job ? `Рубят… осталось ${duration(job.until - now)}` : free ? `Мешает стройке. Даст ${r.wood} дерева${r.crystals ? ' и немного кристаллов' : ''}.` : 'Все строители заняты.',
+        buttons,
+      );
+      return;
+    }
+    const b = c.buildings.find((x) => x.id === sel.id);
+    if (!b) return this.select(null);
+    const d = BUILDINGS[b.t];
+    this.city?.select({ x: b.x, y: b.y, size: d.size }, scale);
+    const buttons: ActButton[] = [];
+    const info: ActButton = {
+      icon: UI_SVG.info,
+      label: 'Инфо',
+      kind: 'info',
+      onClick: () => (b.t === 'townhall' ? this.openTab('city') : this.openBuilding(b.id)),
+    };
+    buttons.push(info);
+    let sub = '';
+    if (b.t === 'townhall') {
+      sub = `Уровень ${c.th}`;
+      if (c.thUntil > now) {
+        const price = finishCost(c.thUntil - now);
+        sub = `Растёт до уровня ${c.th + 1}`;
+        buttons.push({ icon: UI_SVG.bolt, label: 'Ускорить', sub: `${RES_SVG.crystals}${int(price)}`, kind: 'gem', onClick: () => this.finish(0, price) });
+      } else if (c.th < TOWNHALL.maxLevel)
+        buttons.push({ icon: UI_SVG.up, label: 'Улучшить', sub: 'ратушу', kind: 'up', act: 'th-up', onClick: () => this.openTab('city') });
+    } else if (b.until > now) {
+      const price = finishCost(b.until - now);
+      sub = b.lvl === 0 ? 'Строится' : `Улучшается до уровня ${b.lvl + 1}`;
+      buttons.push({ icon: UI_SVG.bolt, label: 'Ускорить', sub: `${RES_SVG.crystals}${int(price)}`, kind: 'gem', act: 'finish', onClick: () => this.finish(b.id, price) });
+    } else {
+      sub = d.maxLevel > 1 ? `Уровень ${b.lvl}` : '';
+      if (d.maxLevel > 1) {
+        if (b.lvl >= d.maxLevel) buttons.push({ icon: UI_SVG.up, label: 'Максимум', kind: 'up', disabled: true, onClick: () => undefined });
+        else if (b.lvl >= maxLevelAt(b.t, c.th))
+          buttons.push({ icon: UI_SVG.lock, label: 'Улучшить', sub: 'нужна ратуша выше', kind: 'up', disabled: true, onClick: () => undefined });
+        else {
+          const cost = buildingCost(b.t, b.lvl + 1);
+          buttons.push({
+            icon: UI_SVG.up,
+            label: 'Улучшить',
+            sub: costHtml(cost, c),
+            kind: 'up',
+            act: 'upgrade',
+            onClick: () => this.openBuilding(b.id),
+          });
+        }
+      }
+      sub = sub ? `${sub} · перетащите, чтобы переставить` : 'Перетащите, чтобы переставить';
+    }
+    this.shell.showActions(d.name, sub, buttons);
+  }
+
+  private cutTree(i: number): void {
+    const r = this.store.act({ type: 'cut', i }, true);
+    if (!r.ok) {
+      this.shell.toast(ERRORS[r.error] ?? r.error, true);
+      return;
+    }
+    haptic.ok();
+    this.select(null);
+    this.updateTimers();
+  }
+
+  private finish(id: number, price: number): void {
+    const c = this.store.city;
+    if (!c) return;
+    if (c.crystals < price) {
+      this.shell.toast('Не хватает кристаллов', true);
+      this.openTab('profile');
+      return;
+    }
+    const r = this.store.act({ type: 'finish', id }, true);
+    if (!r.ok) {
+      this.shell.toast(ERRORS[r.error] ?? r.error, true);
+      return;
+    }
+    haptic.heavy();
+    this.shell.toast('Готово!');
+    this.refreshSelection(true);
+  }
+
+  // ------------------------------------------------------------------ timers over constructions
+  private updateTimers(): void {
+    const c = this.store.city;
+    const m = this.store.mask;
+    if (!c || !m) return;
+    const now = this.store.now();
+    const want = new Map<string, { left: number; total: number }>();
+    for (const b of c.buildings) {
+      if (b.t === 'townhall' || b.until <= now) continue;
+      want.set(`b${b.id}`, { left: b.until - now, total: buildHours(b.t, b.lvl + 1) * 3_600_000 });
+    }
+    if (c.thUntil > now) want.set('th', { left: c.thUntil - now, total: (TOWNHALL.hours[c.th - 1] ?? 1) * 3_600_000 });
+    for (const j of c.cutting ?? []) if (j.until > now) want.set(`t${j.i}`, { left: j.until - now, total: CUT.seconds * 1000 });
+    for (const [k, el] of this.timers)
+      if (!want.has(k)) {
+        el.remove();
+        this.timers.delete(k);
+      }
+    for (const [k, v] of want) {
+      let el = this.timers.get(k);
+      if (!el) {
+        el = h('div', 't-pin t-timer', this.shell.pins);
+        h('b', '', el);
+        h('i', '', h('span', 't-timer__bar', el));
+        this.timers.set(k, el);
+      }
+      (el.firstChild as HTMLElement).textContent = duration(v.left);
+      ((el.lastChild as HTMLElement).firstChild as HTMLElement).style.transform = `scaleX(${Math.max(0.02, Math.min(1, 1 - v.left / v.total)).toFixed(3)})`;
+    }
+    this.placeTimers();
+  }
+
+  private placeTimers(): void {
+    const c = this.store.city;
+    const m = this.store.mask;
+    if (!c || !m || !this.timers.size) return;
+    const cam = this.map.camera;
+    const scale = cam.getView().scale;
+    const show = scale > 0.22;
+    for (const [k, el] of this.timers) {
+      el.hidden = !show;
+      if (!show) continue;
+      let wx = 0;
+      let wy = 0;
+      let lift = 0;
+      if (k === 'th' || k.startsWith('b')) {
+        const b = k === 'th' ? c.buildings.find((x) => x.t === 'townhall') : c.buildings.find((x) => `b${x.id}` === k);
+        if (!b) continue;
+        const half = (BUILDINGS[b.t].size * CELL_M) / 2;
+        wx = b.x * CELL_M + half;
+        wy = b.y * CELL_M + half;
+        lift = this.city?.topOffset(b) ?? -20;
+      } else {
+        const i = Number(k.slice(1));
+        wx = ((i % m.w) + m.x0 + 0.5) * CELL_M;
+        wy = (Math.floor(i / m.w) + m.y0 + 0.5) * CELL_M;
+        lift = -24;
+      }
+      const p = cam.worldToScreen(wx, wy);
+      el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y + lift * scale - 4)}px) translate(-50%, -100%)`;
+    }
+  }
+
+  // ------------------------------------------------------------------ tutorial helpers
+  /** The tree cell selected right now, or null. */
+  currentSelectedTree(): number | null {
+    return this.selected?.kind === 'tree' ? this.selected.i : null;
+  }
+
+  /** A pulsing ring over the nearest standing tree on the player's land (the tutorial points at it). */
+  treeHint(show: boolean): HTMLElement | null {
+    if (!show) {
+      this.hint?.remove();
+      this.hint = null;
+      return null;
+    }
+    const c = this.store.city;
+    const m = this.store.mask;
+    if (!c || !m) return null;
+    const owned = ownedBits(c, m);
+    const cut = cutBits(c, m);
+    const hall = c.buildings.find((b) => b.t === 'townhall');
+    const hx = (hall?.x ?? m.hall.x) + 1 - m.x0;
+    const hy = (hall?.y ?? m.hall.y) + 1 - m.y0;
+    let best = -1;
+    let bd = Infinity;
+    for (let i = 0; i < m.w * m.h; i++) {
+      if (!getBit(owned, i) || !treeAt(m, cut, i) || (c.cutting ?? []).some((j) => j.i === i)) continue;
+      const d = ((i % m.w) - hx) ** 2 + (Math.floor(i / m.w) - hy) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    if (best < 0) return this.treeHint(false);
+    if (!this.hint) this.hint = h('div', 't-pin t-hint', this.shell.pins);
+    this.hint.dataset.i = String(best);
+    this.placeHint();
+    return this.hint;
+  }
+
+  private placeHint(): void {
+    const m = this.store.mask;
+    if (!this.hint || !m) return;
+    const i = Number(this.hint.dataset.i);
+    const p = this.map.camera.worldToScreen(((i % m.w) + m.x0 + 0.5) * CELL_M, (Math.floor(i / m.w) + m.y0 + 0.5) * CELL_M);
+    this.hint.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -50%)`;
+  }
+
+  /** Is there a free spot for `t` on the player's land (trees and buildings considered)? */
+  hasRoomFor(t: BuildingType): boolean {
+    const c = this.store.city;
+    const m = this.store.mask;
+    return !!c && !!m && freeSpot(c, m, t) !== null;
+  }
+
+  /** Any standing tree on owned land? */
+  hasOwnTrees(): boolean {
+    const c = this.store.city;
+    const m = this.store.mask;
+    if (!c || !m) return false;
+    const owned = ownedBits(c, m);
+    const cut = cutBits(c, m);
+    for (let i = 0; i < m.w * m.h; i++) if (getBit(owned, i) && treeAt(m, cut, i)) return true;
+    return false;
   }
 
   // ------------------------------------------------------------------ land
@@ -681,6 +1020,7 @@ export class TerriaGame implements Game {
       this.ghost.hide();
       this.grid.hide();
     }
+    this.city?.setMoving(-1);
     this.confirmPin?.remove();
     this.confirmPin = this.okBtn = null;
     if (this.drag) this.map.camera.viewport.plugins.resume('drag');
@@ -760,4 +1100,11 @@ function nearestFreeSpot(c: CityState, m: RegionMask, t: BuildingType, cx: numbe
         if (!placementError(c, m, t, cx + dx, cy + dy, owned, occ)) return { x: cx + dx, y: cy + dy };
       }
   return null;
+}
+
+/** A cost line as html for an action button. */
+function costHtml(cost: Parameters<typeof costLine>[1], c: CityState): string {
+  const box = document.createElement('span');
+  costLine(box, cost, c);
+  return box.innerHTML;
 }

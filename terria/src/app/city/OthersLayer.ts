@@ -224,7 +224,8 @@ export class OthersLayer {
 
   private show(pub: PublicCity, mask: RegionMask): void {
     const r = new CityRenderer(this.atlas, this.layers, mask, false);
-    r.set(fromB64(pub.owned, (mask.w * mask.h + 7) >> 3), pub.buildings, Date.now());
+    const bits = (mask.w * mask.h + 7) >> 3;
+    r.set(fromB64(pub.owned, bits), pub.buildings, Date.now(), pub.cut ? fromB64(pub.cut, bits) : undefined);
     this.detailed.set(pub.regionId, { r, used: this.frame });
     this.onClearingsChanged?.();
   }

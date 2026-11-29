@@ -31,6 +31,19 @@ export interface TopValues {
   cap: Record<Res, number>;
 }
 
+/** A round button of the action bar shown under a selected building (as in Clash of Clans). */
+export interface ActButton {
+  icon: string;
+  label: string;
+  /** a cost line or other small html under the label */
+  sub?: string;
+  kind?: 'info' | 'up' | 'gem' | 'cut' | 'move';
+  disabled?: boolean;
+  /** data-act attribute (the tutorial points at it) */
+  act?: string;
+  onClick: () => void;
+}
+
 interface Gauge {
   el: HTMLButtonElement;
   v: HTMLElement;
@@ -60,6 +73,12 @@ export class Shell {
   private readonly badge: { th: HTMLElement; name: HTMLElement; pop: HTMLElement; mood: HTMLElement };
   private readonly gauges = new Map<Res, Gauge>();
   private readonly crystals: HTMLElement;
+  private readonly buildersEl: HTMLElement;
+  private readonly actEl: HTMLElement;
+  private readonly actTitle: HTMLElement;
+  private readonly actSub: HTMLElement;
+  private readonly actRow: HTMLElement;
+  onBuilders: (() => void) | null = null;
   onTab: ((t: Tab) => void) | null = null;
   onTreasury: (() => void) | null = null;
   onProfile: (() => void) | null = null;
@@ -72,7 +91,7 @@ export class Shell {
 
     // top left: the village badge (town hall level, name, people)
     const top = h('div', 't-hud', this.root);
-    const badge = btn(top, 't-badge', '', () => this.onTab?.('city'));
+    const badge = btn(null, 't-badge', '', () => this.onTab?.('city'));
     const shield = h('span', 't-shield', badge);
     const thNum = h('b', '', shield);
     const info = h('span', 't-badge__info', badge);
@@ -82,6 +101,12 @@ export class Shell {
     const pop = h('span', '', line);
     const mood = h('span', 't-mood', line);
     this.badge = { th: thNum, name, pop, mood };
+    // builders at work, as in Clash of Clans: "1/2"
+    const left = h('div', 't-hud__left', top);
+    left.appendChild(badge);
+    const bld = btn(left, 't-builders', `${UI_SVG.hammer}`, () => this.onBuilders?.());
+    h('small', '', bld, 'Строители');
+    this.buildersEl = h('b', '', bld);
 
     // top right: resources with their storage gauges, crystals under them
     const res = h('div', 't-res', top);
@@ -113,6 +138,13 @@ export class Shell {
     this.sheetSub = h('p', 't-sheet__sub', titles);
     btn(head, 't-x', UI_SVG.close, () => this.closeSheet());
     this.sheetBody = h('div', 't-sheet__body', this.sheetEl);
+
+    // the action bar of a selected building or tree
+    this.actEl = h('div', 't-act', this.root);
+    const at = h('div', 't-act__head', this.actEl);
+    this.actTitle = h('b', '', at);
+    this.actSub = h('small', '', at);
+    this.actRow = h('div', 't-act__row', this.actEl);
 
     // mode bar
     this.modeEl = h('div', 't-mode', this.root);
@@ -172,6 +204,39 @@ export class Shell {
     badge.textContent = String(n);
   }
 
+  setBuilders(busy: number, total: number): void {
+    this.buildersEl.textContent = `${total - busy}/${total}`;
+    this.buildersEl.parentElement!.classList.toggle('is-busy', busy >= total);
+  }
+
+  /** Show the action bar for a selected thing. */
+  showActions(title: string, sub: string, buttons: ActButton[]): void {
+    this.actTitle.textContent = title;
+    this.actSub.textContent = sub;
+    this.actSub.hidden = !sub;
+    this.actRow.replaceChildren();
+    for (const b of buttons) {
+      const el = btn(this.actRow, `t-actbtn is-${b.kind ?? 'info'}`, `<span class="t-actbtn__ic">${b.icon}</span><span class="t-actbtn__l">${b.label}</span>`, () => {
+        haptic.tap();
+        b.onClick();
+      });
+      if (b.sub) h('span', 't-actbtn__sub', el).innerHTML = b.sub;
+      if (b.act) el.dataset.act = b.act;
+      el.disabled = !!b.disabled;
+    }
+    this.actEl.classList.add('is-open');
+    this.root.classList.add('has-act');
+  }
+
+  hideActions(): void {
+    this.actEl.classList.remove('is-open');
+    this.root.classList.remove('has-act');
+  }
+
+  get actionsOpen(): boolean {
+    return this.actEl.classList.contains('is-open');
+  }
+
   setTop(v: TopValues): void {
     this.badge.th.textContent = String(v.th);
     this.badge.name.textContent = v.name;
@@ -193,6 +258,7 @@ export class Shell {
   // ---------------------------------------------------------- sheet
   openSheet(s: Screen): void {
     this.closeMode();
+    this.hideActions();
     this.screen?.dispose?.();
     this.screen = s;
     this.sheetTitle.textContent = s.title;
@@ -232,6 +298,7 @@ export class Shell {
 
   // ---------------------------------------------------------- mode bar
   openMode(title: string, onClose: () => void): void {
+    this.hideActions();
     this.screen?.dispose?.();
     this.screen = null;
     this.sheetEl.classList.remove('is-open');

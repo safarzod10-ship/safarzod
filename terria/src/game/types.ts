@@ -46,6 +46,10 @@ export interface CityState {
   createdAt: number;
   /** Number of actions ever done (0 = created the city and left). */
   actions: number;
+  /** Bitset (base64) over the region bbox: tree cells already cut. */
+  cut?: string;
+  /** Trees being cut right now (cell index in the bbox, epoch ms when done). */
+  cutting?: { i: number; until: number }[];
 }
 
 /** Region mask as served at /regions/<id>.json (static, same for everyone). */
@@ -60,6 +64,8 @@ export interface RegionMaskDTO {
   build: string;
   /** Wooded cells (subset of build). */
   wood: string;
+  /** Cells with a tree standing in them (subset of build): cut before building there. */
+  tree?: string;
   /** Number of buildable cells. */
   cells: number;
   /** Starter plot in world cells, clipped to the region. */
@@ -77,7 +83,11 @@ export type Action =
   | { type: 'land'; cells: number[]; pay: 'coins' | 'crystals' }
   | { type: 'rename'; name: string }
   /** move a finished building to another free spot (x, y: new top-left cell) */
-  | { type: 'move'; id: number; x: number; y: number };
+  | { type: 'move'; id: number; x: number; y: number }
+  /** cut the tree in a cell (index into the region bbox) */
+  | { type: 'cut'; i: number }
+  /** finish a construction now for crystals (id 0: the town hall) */
+  | { type: 'finish'; id: number };
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -93,6 +103,8 @@ export interface PublicCity {
   status: CityStatus;
   buildings: Building[];
   owned: string;
+  /** tree cells they have cut */
+  cut?: string;
 }
 
 export interface WorldCitySummary {

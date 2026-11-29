@@ -6,7 +6,8 @@
  * things in any order, the tutorial just follows.
  */
 import type { BuildingType } from '../../game/config.ts';
-import { busyBuilders, builderCount } from '../../game/rules.ts';
+import { getBit } from '../../game/bits.ts';
+import { busyBuilders, builderCount, cutBits } from '../../game/rules.ts';
 import type { CityState } from '../../game/types.ts';
 import { thumbnail } from '../city/atlas.ts';
 import { btn, duration, h } from '../dom.ts';
@@ -28,9 +29,9 @@ interface Step {
 const HAND =
   '<svg viewBox="0 0 48 48" class="t-tut__hand"><path d="M19 6c2 0 3.5 1.6 3.5 3.6V22l1.6-.4c1.8-.4 3.6.6 4.2 2.3l.2.6 1.2-.2c2-.3 3.8 1 4.2 3l.1.4c1.9-.2 3.7 1.1 4 3l.6 5.4c.5 4.6-2.5 8.8-7 9.8l-3.7.8c-3.3.7-6.7-.5-8.8-3.1L9.6 31.4c-1.1-1.4-.9-3.4.4-4.6 1.4-1.2 3.4-1.1 4.6.2l1 1.1V9.6C15.6 7.6 17 6 19 6z" fill="#fff6e0" stroke="#2a1c08" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 
-function readSaved(): { step: number; owned: number } | null {
+function readSaved(): { step: number; owned: number; felled?: number } | null {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? 'null') as { step: number; owned: number } | null;
+    return JSON.parse(localStorage.getItem(KEY) ?? 'null') as { step: number; owned: number; felled?: number } | null;
   } catch {
     return null; // no storage
   }
@@ -51,6 +52,7 @@ export class Tutorial {
   private timer = 0;
   private readonly steps: Step[];
   private startOwned = 0;
+  private startCut = 0;
   private scrolledTo: Element | null = null;
 
   constructor(g: TerriaGame) {
@@ -89,7 +91,7 @@ export class Tutorial {
         text: (c) => {
           const b = c.buildings.find((x) => x.t === 'house');
           const left = b && b.until ? b.until - this.g.store.now() : 0;
-          return `Видишь полоску над домом? Одна хижина строителя — одна стройка за раз.${left > 0 ? ` Осталось ${duration(left)}.` : ''}`;
+          return `Видишь таймер над домом? Одна хижина строителя — одна стройка за раз.${left > 0 ? ` Осталось ${duration(left)}.` : ''}`;
         },
         done: (c) => built(c, 'house'),
       },
@@ -103,13 +105,34 @@ export class Tutorial {
         done: (c) => has(c, 'mine'),
       },
       {
+        title: 'Деревья мешают стройке',
+        text: (c) => {
+          if (this.g.currentSelectedTree() !== null)
+            return busyBuilders(c, this.g.store.now()) >= builderCount(c)
+              ? 'Строитель ещё занят — через пару секунд жми «Срубить».'
+              : 'Жми «Срубить»: строитель уберёт дерево, а ты получишь дерево для стройки. Иногда под деревом находят кристаллы!';
+          return 'Там, где стоят деревья, строить нельзя. Нажми на подсвеченное дерево.';
+        },
+        target: () => (this.g.currentSelectedTree() !== null ? document.querySelector('[data-act="cut"]') : this.g.treeHint(true)),
+        done: (c) => (c.cutting?.length ?? 0) > 0 || this.treesCut(c) > this.startCut || !this.g.hasOwnTrees(),
+      },
+      {
         title: 'Ферма — дерево и камень',
         text: (c) => {
           if (busyBuilders(c, this.g.store.now()) >= builderCount(c) && !has(c, 'farm'))
             return 'Строитель занят шахтой — подожди пару секунд. Потом поставь ферму: она даёт дерево и камень для стройки.';
+          if (!has(c, 'farm') && !this.g.hasRoomFor('farm'))
+            return 'Ферме нужно 4×4 свободных клетки. Сруби ещё деревьев рядом (нажми на дерево → «Срубить») или купи землю.';
           return mode().kind === 'build' ? 'Ферма большая, 4×4 клетки. Найди ей место и жми галочку.' : 'Ферма даёт дерево и камень. Стройка → «Ферма».';
         },
-        target: buildPath('farm'),
+        target: () => {
+          const c = this.g.store.city;
+          if (c && !has(c, 'farm') && !this.g.hasRoomFor('farm') && mode().kind === 'none') {
+            if (this.g.currentSelectedTree() !== null) return document.querySelector('[data-act="cut"]');
+            return this.g.treeHint(true);
+          }
+          return buildPath('farm')();
+        },
         done: (c) => has(c, 'farm'),
       },
       {
@@ -166,13 +189,14 @@ export class Tutorial {
     if (!saved && !fresh && c.actions > 6) return;
     this.step = saved?.step ?? 0;
     this.startOwned = saved?.owned ?? c.ownedCount;
+    this.startCut = saved?.felled ?? this.treesCut(c);
     this.mount();
     this.update();
   }
 
   private save(): void {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ step: this.step, owned: this.startOwned }));
+      localStorage.setItem(KEY, JSON.stringify({ step: this.step, owned: this.startOwned, felled: this.startCut }));
     } catch {
       /* ignore */
     }
@@ -211,7 +235,18 @@ export class Tutorial {
     else this.update();
   }
 
+  /** Trees cut on the player's land so far. */
+  private treesCut(c: CityState): number {
+    const m = this.g.store.mask;
+    if (!m || !c.cut) return 0;
+    const cut = cutBits(c, m);
+    let n = 0;
+    for (let i = 0; i < m.w * m.h; i++) if (getBit(m.tree, i) && getBit(cut, i)) n++;
+    return n;
+  }
+
   private finish(): void {
+    this.g.treeHint(false);
     this.step = this.steps.length;
     this.save();
     window.clearInterval(this.timer);
@@ -238,6 +273,7 @@ export class Tutorial {
     }
     if (this.step >= this.steps.length) return this.finish();
     const s = this.steps[this.step];
+    if (s.title !== 'Деревья мешают стройке' && s.title !== 'Ферма — дерево и камень') this.g.treeHint(false);
     this.titleEl.textContent = s.title;
     this.textEl.textContent = s.text(c);
     this.stepsEl.textContent = `${this.step + 1} из ${this.steps.length}`;

@@ -51,13 +51,33 @@ export class CityRenderer {
     this.bars.scale.y = 1 / CAMERA.tilt;
     layers.ground.addChild(this.land);
     layers.objects.addChild(this.sprites);
-    layers.overlay.addChild(this.bars);
+    layers.overlay.addChild(this.sel, this.bars);
+    this.sel.eventMode = 'none';
     this.smoke = own ? new Smoke(layers.overlay) : null;
   }
 
-  /** Rebuild land and buildings. */
-  set(owned: Uint8Array, buildings: Building[], now: number): void {
+  private felled: Rect[] = [];
+
+  /** Rebuild land and buildings. `cut`: tree cells already cut (their trees are gone). */
+  set(owned: Uint8Array, buildings: Building[], now: number, cut?: Uint8Array): void {
     this.drawLand(owned);
+    this.felled = [];
+    if (cut) {
+      const m = this.mask;
+      // merged into runs along each row
+      for (let y = 0; y < m.h; y++) {
+        let run = -1;
+        for (let x = 0; x <= m.w; x++) {
+          const i = y * m.w + x;
+          const gone = x < m.w && getBit(m.tree, i) && getBit(cut, i);
+          if (gone && run < 0) run = x;
+          if (!gone && run >= 0) {
+            this.felled.push({ x: (m.x0 + run) * CELL_M, y: (m.y0 + y) * CELL_M, width: (x - run) * CELL_M, height: CELL_M });
+            run = -1;
+          }
+        }
+      }
+    }
     // (types this client does not know are skipped: an older or newer roster)
     this.buildingsList = buildings.filter((b) => b.t in BUILDINGS);
     this.placeSprites();
@@ -75,12 +95,12 @@ export class CityRenderer {
     const depth = (b: Building): number => b.x + b.y + BUILDINGS[b.t].size;
     const list = buildings.slice().sort((a, b) => depth(a) - depth(b) || a.x - b.x);
     // one sprite per building (upgrades show a progress bar)
-    const want: { key: string; x: number; y: number }[] = [];
+    const want: { key: string; x: number; y: number; id: number }[] = [];
     for (const b of list) {
       const half = (BUILDINGS[b.t].size * CELL_M) / 2;
       const cx = b.x * CELL_M + half;
       const cy = b.y * CELL_M + half;
-      want.push({ key: this.atlas.key(b.t, b.lvl), x: cx, y: cy });
+      want.push({ key: this.atlas.key(b.t, b.lvl), x: cx, y: cy, id: b.id });
     }
     const kids = this.sprites.children as Sprite[];
     while (kids.length > want.length) kids[kids.length - 1].destroy();
@@ -91,8 +111,44 @@ export class CityRenderer {
         this.sprites.addChild(s);
       }
       this.atlas.apply(s, want[i].key, want[i].x, want[i].y);
+      // the building being moved stays as a faint outline of where it was
+      s.alpha = want[i].id === this.movingId ? 0.28 : 1;
     }
     this.updateSmoke();
+  }
+
+  private movingId = -1;
+  /** Fade the building that is being dragged to a new place (-1: none). */
+  setMoving(id: number): void {
+    if (id === this.movingId) return;
+    this.movingId = id;
+    this.placeSprites();
+  }
+
+  private readonly sel = new Graphics();
+  /** Outline a selected lot (cells) in brass, or clear with null. */
+  select(rect: { x: number; y: number; size: number } | null, scale: number): void {
+    const g = this.sel;
+    g.clear();
+    if (!rect) return;
+    const x = rect.x * CELL_M;
+    const y = rect.y * CELL_M;
+    const s = rect.size * CELL_M;
+    const lw = 3 / Math.max(0.2, scale);
+    g.rect(x, y, s, s).fill({ color: 0xf0cf7a, alpha: 0.16 });
+    g.rect(x, y, s, s).stroke({ color: 0xf0cf7a, width: lw, alpha: 0.95 });
+  }
+
+  /**
+   * Where the top of a building's picture is, as an offset from its lot centre
+   * in screen-plane metres (x right, y down): timers go just above it.
+   */
+  topOffset(b: Building): number {
+    const key = this.atlas.key(b.t, b.lvl);
+    const f = this.atlas.frame(key);
+    if (!f) return -BUILDINGS[b.t].size * CELL_M * 0.6;
+    const k = (this.atlas.cells(key) * CELL_M * Math.SQRT2) / f.dw;
+    return -f.ay * k;
   }
 
   /** Chimney tops of every finished building, on the screen plane. */
@@ -115,11 +171,11 @@ export class CityRenderer {
     this.smoke.setEmitters(pts);
   }
 
-  /** Progress bars of running constructions (call about once a second). */
+  /** Progress bars of running constructions: drawn here only for neighbours (the player's own get timers). */
   drawBars(now: number): void {
     const g = this.bars;
     g.clear();
-    if (!this.own) return;
+    if (this.own) return;
     for (const b of this.buildingsList) {
       if (!b.until || b.until <= now) continue;
       const total = buildHours(b.t, b.lvl + 1) * HOUR;
@@ -142,12 +198,15 @@ export class CityRenderer {
     return this.buildingsList.some((b) => b.until > 0);
   }
 
-  /** Rectangles (world units) where trees must go. */
+  /** Rectangles (world units) where trees must go: exactly the lots of the buildings. */
   clearings(): Rect[] {
-    return this.buildingsList.map((b) => {
-      const s = BUILDINGS[b.t].size * CELL_M;
-      return { x: b.x * CELL_M - 2, y: b.y * CELL_M - 2, width: s + 4, height: s + 4 };
-    });
+    return [
+      ...this.buildingsList.map((b) => {
+        const s = BUILDINGS[b.t].size * CELL_M;
+        return { x: b.x * CELL_M, y: b.y * CELL_M, width: s, height: s };
+      }),
+      ...this.felled,
+    ];
   }
 
   /** Building under a world point. */
@@ -216,6 +275,7 @@ export class CityRenderer {
     this.landSource?.destroy();
     this.sprites.destroy({ children: true });
     this.bars.destroy();
+    this.sel.destroy();
     this.smoke?.destroy();
   }
 }

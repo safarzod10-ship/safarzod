@@ -18,6 +18,8 @@ const HALL = BUILDINGS.townhall.size;
 import { generateWorld } from '../src/world/generation/generateWorld.ts';
 import { DEFAULT_WORLD_PARAMS, GENERATOR_VERSION } from '../src/world/generation/WorldParams.ts';
 import { createWorldQuery } from '../src/world/WorldQuery.ts';
+import { placeTrees, TREE_STRIDE } from '../src/world/trees/treePlacement.ts';
+import { TREES } from '../src/core/config.ts';
 
 const outDir = process.argv[2] ?? 'public/regions';
 mkdirSync(outDir, { recursive: true });
@@ -55,6 +57,26 @@ for (let y = 0; y < ch; y++)
   }
 console.log(`scan ${(performance.now() - t0).toFixed(0)} ms`);
 
+// cells with a tree (its trunk inside the cell): obstacles a player must cut before building there
+const treed = new Uint8Array(cw * ch);
+{
+  const size = TREES.chunkSize;
+  const tx0 = Math.floor(lb.x / size);
+  const ty0 = Math.floor(lb.y / size);
+  const tx1 = Math.floor((lb.x + lb.width) / size);
+  const ty1 = Math.floor((lb.y + lb.height) / size);
+  for (let ty = ty0; ty <= ty1; ty++)
+    for (let tx = tx0; tx <= tx1; tx++) {
+      const trees = placeTrees(world, tx, ty);
+      for (let k = 0; k < trees.length; k += TREE_STRIDE) {
+        const x = Math.floor(trees[k] / GRID_CELL) - cx0;
+        const y = Math.floor(trees[k + 1] / GRID_CELL) - cy0;
+        if (x >= 0 && y >= 0 && x < cw && y < ch && owner[y * cw + x] >= 0) treed[y * cw + x] = 1;
+      }
+    }
+  console.log(`trees ${(performance.now() - t0).toFixed(0)} ms`);
+}
+
 const index: { id: number; cells: number; hx: number; hy: number }[] = [];
 let moved = 0;
 for (let r = 0; r < count; r++) {
@@ -64,6 +86,7 @@ for (let r = 0; r < count; r++) {
   const h = box[r * 4 + 3] - by + 1;
   const build = newBits(w * h);
   const wood = newBits(w * h);
+  const tree = newBits(w * h);
   let cells = 0;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -71,6 +94,7 @@ for (let r = 0; r < count; r++) {
       if (owner[gi] !== r) continue;
       setBit(build, y * w + x);
       if (wooded[gi]) setBit(wood, y * w + x);
+      if (treed[gi]) setBit(tree, y * w + x);
       cells++;
     }
   const info = q.regions.info(r);
@@ -119,6 +143,7 @@ for (let r = 0; r < count; r++) {
     h,
     build: toB64(build),
     wood: toB64(wood),
+    tree: toB64(tree),
     cells,
     start,
     hall,
