@@ -1,0 +1,289 @@
+{
+ "title": "Разбитое окно",
+ "format": "life-lesson",
+ "hook": "ОН РАЗБИЛ ОКНО ШКОЛЫ 😬",
+ "outro": "А ТЫ БЫ ПРИЗНАЛСЯ?",
+ "music": "warm",
+ "location": "school",
+ "time": "day",
+ "labels": false,
+ "highlight": [
+  "ОКНО",
+  "БЕЖИМ",
+  "ЛЕГКО",
+  "РАЗБИЛ",
+  "РАССКАЗАЛ",
+  "УЛЫБНУЛАСЬ",
+  "ЧЕСТНОСТЬ",
+  "СТЕКЛО",
+  "ПРАВДУ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    -1.6,
+    1.4
+   ],
+   "label": null
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    1.8,
+    1.6
+   ],
+   "label": null
+  },
+  "teacher": {
+   "preset": "teacher",
+   "pos": [
+    6,
+    -0.6
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    -4,
+    1.4
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "ball",
+   "holder": "timur",
+   "from": 1,
+   "to": 1
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.4,
+    1.4,
+    0.08
+   ],
+   "color": "#bfe6ff",
+   "holder": "dad",
+   "from": 9,
+   "to": 9
+  }
+ ],
+ "lines": [
+  {
+   "text": "После уроков мы с Максом гоняли мяч у школы.",
+   "emotion": "calm",
+   "cam": "wide:timur,max",
+   "acts": {
+    "timur": {
+     "faceTo": "max",
+     "face": "joy",
+     "pose": "carry"
+    },
+    "max": {
+     "faceTo": "timur",
+     "face": "laugh",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Мяч я пнул слишком сильно... и он влетел прямо в окно!",
+   "emotion": "surprise",
+   "cam": "wide:timur,max",
+   "flash": true,
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Бежим, крикнул Макс. Никто же не видел!",
+   "emotion": "excited",
+   "cam": "medium:max",
+   "whoosh": true,
+   "acts": {
+    "max": {
+     "faceTo": "timur",
+     "face": "angry",
+     "pose": "point"
+    },
+    "timur": {
+     "faceTo": "max",
+     "face": "shock",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Сердце колотилось. Убежать было так легко.",
+   "emotion": "sad",
+   "cam": "close:timur",
+   "acts": {
+    "max": {
+     "moveTo": [
+      9,
+      4
+     ],
+     "run": true
+    },
+    "timur": {
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Только я знал: окно разбил я.",
+   "emotion": "mystery",
+   "cam": "close:timur",
+   "acts": {
+    "max": {
+     "hide": true
+    },
+    "timur": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Я пошёл к учительнице и всё ей рассказал.",
+   "emotion": "calm",
+   "cam": "two:timur:teacher",
+   "acts": {
+    "teacher": {
+     "show": true,
+     "pos": [
+      3,
+      0.6
+     ],
+     "faceTo": "timur",
+     "face": "neutral"
+    },
+    "timur": {
+     "pos": [
+      0,
+      1.2
+     ],
+     "faceTo": "teacher",
+     "face": "sad",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Думал, она будет ругаться. А она улыбнулась.",
+   "emotion": "surprise",
+   "cam": "close:teacher",
+   "acts": {
+    "teacher": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Спасибо за честность, сказала она. Это дороже любого стекла.",
+   "emotion": "warm",
+   "cam": "two:teacher:timur",
+   "acts": {
+    "teacher": {
+     "faceTo": "timur",
+     "face": "smile",
+     "pose": "give"
+    },
+    "timur": {
+     "faceTo": "teacher",
+     "face": "joy",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "В субботу мы с папой сами вставили новое стекло.",
+   "emotion": "warm",
+   "cam": "wide:dad,timur,teacher",
+   "chime": true,
+   "acts": {
+    "dad": {
+     "show": true,
+     "pos": [
+      -3.4,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "carry"
+    },
+    "timur": {
+     "pos": [
+      0,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "teacher": {
+     "pos": [
+      3.4,
+      1
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Правду сказать страшно. Зато потом на душе так легко.",
+   "emotion": "calm",
+   "cam": "close:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Смог бы ты признаться? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:dad,timur,teacher",
+   "acts": {
+    "timur": {
+     "pose": "wave",
+     "face": "joy"
+    },
+    "dad": {
+     "pose": "wave",
+     "face": "joy"
+    },
+    "teacher": {
+     "pose": "wave",
+     "face": "joy"
+    }
+   }
+  }
+ ]
+}
