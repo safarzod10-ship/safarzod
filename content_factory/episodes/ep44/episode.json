@@ -1,0 +1,432 @@
+{
+ "title": "Ворчунья",
+ "format": "series",
+ "hook": "У ВОРЧУНЬИ ОГРОМНОЕ ЧИСЛО? 🤔",
+ "outro": "А У ВАС ЕСТЬ ТАКАЯ СОСЕДКА?",
+ "music": "warm",
+ "location": "park",
+ "time": "day",
+ "highlight": [
+  "ВОРЧЛИВАЯ",
+  "КЛУМБУ",
+  "ПЯТЬДЕСЯТ",
+  "ПРОСЛЕДИТЬ",
+  "ПОДМЕТАЛА",
+  "ВАРЕЖКИ",
+  "МАЛЫШАМ",
+  "БЕРЕЖЁТ",
+  "РАЗНОЕ",
+  "ВЫРОСЛО",
+  "ПОДМИГНУЛА"
+ ],
+ "cast": {
+  "granny": {
+   "preset": "granny",
+   "pos": [
+    0,
+    1.2
+   ],
+   "label": null
+  },
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    -3.4,
+    3.2
+   ],
+   "label": {
+    "text": "6 600",
+    "heart": true,
+    "color": "#7dff8a"
+   },
+   "hidden": true
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    -1.2,
+    3.8
+   ],
+   "label": {
+    "text": "350",
+    "heart": true,
+    "color": "#7dff8a"
+   },
+   "hidden": true
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    2.4,
+    1.6
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    0.25,
+    2.6,
+    0.25
+   ],
+   "color": "#a0702a",
+   "holder": "granny",
+   "from": 5,
+   "to": 5
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.3,
+    0.7
+   ],
+   "color": "#e0303a",
+   "pos": [
+    -6.4,
+    0.15,
+    -9.6
+   ],
+   "from": 6,
+   "to": 6,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.3,
+    0.7
+   ],
+   "color": "#3a7ad0",
+   "pos": [
+    -6.4,
+    0.45,
+    -9.6
+   ],
+   "from": 6,
+   "to": 6,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.3,
+    0.7
+   ],
+   "color": "#37b34a",
+   "pos": [
+    -6.4,
+    0.75,
+    -9.6
+   ],
+   "from": 6,
+   "to": 6,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.7,
+    0.3,
+    0.7
+   ],
+   "color": "#ff9f1a",
+   "pos": [
+    -6.4,
+    1.05,
+    -9.6
+   ],
+   "from": 6,
+   "to": 6,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.25,
+    0.5
+   ],
+   "color": "#e0303a",
+   "holder": "kid",
+   "from": 7,
+   "to": 8
+  }
+ ],
+ "lines": [
+  {
+   "text": "Тётя Зина — самая ворчливая соседка в нашем дворе.",
+   "emotion": "mystery",
+   "cam": "medium:granny",
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Вечно кричит: не топчите клумбу! Не шумите!",
+   "emotion": "angry",
+   "cam": "medium:granny",
+   "whoosh": true,
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "point"
+    }
+   }
+  },
+  {
+   "text": "Только число над её головой — пятьдесят тысяч!",
+   "emotion": "surprise",
+   "cam": "wide:granny,timur,max",
+   "flash": true,
+   "boom": true,
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "idle",
+     "label": {
+      "text": "50 000",
+      "heart": true,
+      "color": "#ffe14a",
+      "pop": true,
+      "delay": 1.0
+     },
+     "pos": [
+      0,
+      0.6
+     ]
+    },
+    "timur": {
+     "faceTo": "granny",
+     "face": "shock",
+     "pose": "shock",
+     "show": true,
+     "pos": [
+      -3,
+      2.6
+     ]
+    },
+    "max": {
+     "faceTo": "granny",
+     "face": "shock",
+     "pose": "shock",
+     "show": true,
+     "pos": [
+      3,
+      2.6
+     ]
+    }
+   }
+  },
+  {
+   "text": "Тайно мы решили проследить за ней.",
+   "emotion": "mystery",
+   "cam": "wide:timur,max",
+   "acts": {
+    "granny": {
+     "hide": true
+    },
+    "timur": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "point"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Утром тётя Зина одна подметала весь двор.",
+   "emotion": "calm",
+   "cam": "medium:granny",
+   "acts": {
+    "timur": {
+     "hide": true
+    },
+    "max": {
+     "hide": true
+    },
+    "granny": {
+     "show": true,
+     "pos": [
+      3,
+      0.4
+     ],
+     "faceTo": "cam",
+     "face": "neutral",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Вечером она вязала варежки. Целую гору!",
+   "emotion": "warm",
+   "cam": "medium:granny",
+   "location": "home",
+   "time": "evening",
+   "acts": {
+    "granny": {
+     "pos": [
+      -8,
+      -10.9
+     ],
+     "faceTo": [
+      -8,
+      10
+     ],
+     "pose": "sit",
+     "face": "smile",
+     "label": null
+    }
+   }
+  },
+  {
+   "text": "Утром она раздала их всем малышам во дворе.",
+   "emotion": "warm",
+   "cam": "two:granny:kid",
+   "location": "park",
+   "time": "day",
+   "chime": true,
+   "acts": {
+    "granny": {
+     "pos": [
+      0,
+      1.2
+     ],
+     "faceTo": "kid",
+     "pose": "give",
+     "face": "smile",
+     "label": {
+      "text": "50 000",
+      "heart": true,
+      "color": "#ffe14a"
+     }
+    },
+    "kid": {
+     "show": true,
+     "faceTo": "granny",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Клумбу, оказалось, сажали малыши из с+адика. Вот она её и бережёт.",
+   "emotion": "warm",
+   "cam": "medium:granny",
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Поняли мы: ворчать и быть злым — это совсем разное.",
+   "emotion": "calm",
+   "cam": "close:timur",
+   "acts": {
+    "kid": {
+     "hide": true
+    },
+    "timur": {
+     "show": true,
+     "pos": [
+      -3,
+      2.4
+     ],
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Первым помочь ей вызвался Макс. И его число сразу выросло!",
+   "emotion": "excited",
+   "cam": "wide:timur,granny,max",
+   "chime": true,
+   "acts": {
+    "max": {
+     "show": true,
+     "pos": [
+      3,
+      1.8
+     ],
+     "faceTo": "granny",
+     "face": "joy",
+     "pose": "give",
+     "label": {
+      "from": 350,
+      "to": 400,
+      "heart": true,
+      "color": "#7dff8a",
+      "dur": 1.6,
+      "delay": 1.2
+     }
+    },
+    "granny": {
+     "faceTo": "max",
+     "face": "smile"
+    },
+    "timur": {
+     "faceTo": "max",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Тётя Зина буркнула: не топчите клумбу! И подмигнула.",
+   "emotion": "warm",
+   "cam": "close:granny",
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Есть у вас во дворе своя тётя Зина? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:timur,granny,max",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "pose": "wave",
+     "face": "joy"
+    },
+    "granny": {
+     "faceTo": "cam",
+     "pose": "wave",
+     "face": "smile"
+    },
+    "max": {
+     "faceTo": "cam",
+     "pose": "cheer",
+     "face": "joy"
+    }
+   }
+  }
+ ]
+}
