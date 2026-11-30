@@ -1,0 +1,379 @@
+{
+ "title": "Папа на пять минут",
+ "format": "comedy",
+ "hook": "ПАПА ПРИЛЁГ НА 5 МИНУТ 😴",
+ "outro": "А ВЫ ТАК ДЕЛАЛИ?",
+ "music": "happy",
+ "location": "home",
+ "time": "day",
+ "highlight": [
+  "ПЯТЬ",
+  "ХРАПЕЛ",
+  "КРАСИВО",
+  "БАНТИКИ",
+  "ПРИЧЁСКОЙ",
+  "ЗВОНОК",
+  "СТРАННО",
+  "ИДЁТ",
+  "ЗАКРИЧАЛ",
+  "ПРЯТАЛИСЬ",
+  "ФОТО"
+ ],
+ "cast": {
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    -8,
+    -10.9
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -3,
+    -7
+   ],
+   "label": null,
+   "hidden": true
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    -5,
+    -6.4
+   ],
+   "label": null,
+   "hidden": true
+  },
+  "granny": {
+   "preset": "granny",
+   "pos": [
+    5,
+    1
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "mom": {
+   "preset": "mom",
+   "pos": [
+    3,
+    -1
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.3,
+    0.5
+   ],
+   "color": "#ff5fa2",
+   "holder": "liza",
+   "from": 3,
+   "to": 4
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.4,
+    0.25,
+    0.4
+   ],
+   "color": "#ffd84a",
+   "holder": "kid",
+   "from": 4,
+   "to": 4
+  },
+  {
+   "shape": "phone",
+   "holder": "mom",
+   "from": 10,
+   "to": 11
+  }
+ ],
+ "lines": [
+  {
+   "text": "Папа сказал: я прилягу на пять минуточек.",
+   "emotion": "calm",
+   "cam": "medium:dad",
+   "acts": {
+    "dad": {
+     "faceTo": [
+      -8,
+      10
+     ],
+     "pose": "sit",
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Через минуту он уже храпел на весь дом.",
+   "emotion": "excited",
+   "cam": "wide:dad,liza,kid",
+   "acts": {
+    "dad": {
+     "face": "laugh"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "laugh",
+     "show": true
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "laugh",
+     "show": true
+    }
+   }
+  },
+  {
+   "text": "Даня шепнул: давай сделаем папе красиво.",
+   "emotion": "mystery",
+   "cam": "close:kid",
+   "acts": {
+    "kid": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "idle"
+    },
+    "liza": {
+     "pose": "idle",
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Лиза принесла заколки, бантики и мамину расчёску.",
+   "emotion": "excited",
+   "cam": "medium:liza",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Целых полчаса они трудились над папиной причёской.",
+   "emotion": "calm",
+   "cam": "wide:dad,liza,kid",
+   "acts": {
+    "liza": {
+     "pos": [
+      -5.3,
+      -10.4
+     ],
+     "faceTo": "dad",
+     "face": "joy",
+     "pose": "give"
+    },
+    "kid": {
+     "pos": [
+      -10.6,
+      -10.2
+     ],
+     "faceTo": "dad",
+     "face": "joy",
+     "pose": "give"
+    },
+    "dad": {
+     "label": {
+      "text": "🎀🎀🎀",
+      "color": "#ff5fa2",
+      "pop": true,
+      "delay": 1.4
+     }
+    }
+   }
+  },
+  {
+   "text": "Вдруг звонок в дверь! Папа вскочил и пошёл открывать.",
+   "emotion": "surprise",
+   "cam": "wide",
+   "boom": true,
+   "acts": {
+    "dad": {
+     "pose": "idle",
+     "moveTo": [
+      2,
+      -1.6
+     ],
+     "walkTime": 2.6,
+     "delay": 0.6,
+     "face": "neutral"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "На пороге стояла тётя Зина. И очень странно на него смотрела.",
+   "emotion": "mystery",
+   "cam": "two:granny:dad",
+   "acts": {
+    "granny": {
+     "show": true,
+     "pos": [
+      4.6,
+      -0.6
+     ],
+     "faceTo": "dad",
+     "face": "shock",
+     "pose": "idle"
+    },
+    "dad": {
+     "faceTo": "granny",
+     "face": "smile",
+     "pose": "wave"
+    }
+   }
+  },
+  {
+   "text": "Долго молчала тётя Зина. Потом сказала: вам очень идёт!",
+   "emotion": "warm",
+   "cam": "close:granny",
+   "pitch": 1,
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Папа глянул в зеркало... и закричал так, что слышал весь дом!",
+   "emotion": "surprise",
+   "cam": "close:dad",
+   "shake": true,
+   "whoosh": true,
+   "acts": {
+    "granny": {
+     "hide": true
+    },
+    "dad": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Ровно через минуту Лиза с Даней уже прятались под столом.",
+   "emotion": "excited",
+   "cam": "wide:liza,kid",
+   "acts": {
+    "liza": {
+     "pos": [
+      3,
+      -5.4
+     ],
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "sit"
+    },
+    "kid": {
+     "pos": [
+      5,
+      -5.6
+     ],
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "sit"
+    },
+    "dad": {
+     "pos": [
+      0,
+      -1.6
+     ],
+     "faceTo": "liza",
+     "face": "angry",
+     "pose": "facepalm"
+    }
+   }
+  },
+  {
+   "text": "Вечером папа сам попросил бантики. Для смешного фото маме!",
+   "emotion": "warm",
+   "cam": "wide:dad,mom,liza,kid",
+   "chime": true,
+   "acts": {
+    "mom": {
+     "show": true,
+     "pos": [
+      4.6,
+      -0.4
+     ],
+     "faceTo": "dad",
+     "face": "laugh",
+     "pose": "phone"
+    },
+    "dad": {
+     "pos": [
+      0.6,
+      -1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "liza": {
+     "pos": [
+      -2.2,
+      -2
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "kid": {
+     "pos": [
+      -4.2,
+      -1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Делали вы такое с папой? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:dad,mom,liza,kid",
+   "acts": {
+    "dad": {
+     "pose": "wave"
+    },
+    "liza": {
+     "pose": "wave"
+    },
+    "kid": {
+     "pose": "cheer"
+    },
+    "mom": {
+     "pose": "laugh",
+     "faceTo": "cam"
+    }
+   }
+  }
+ ]
+}
