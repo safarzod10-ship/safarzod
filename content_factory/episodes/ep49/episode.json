@@ -1,0 +1,352 @@
+{
+ "title": "Лето или зима",
+ "format": "choice",
+ "hook": "ВЕЧНОЕ ЛЕТО ИЛИ ВЕЧНАЯ ЗИМА? ☀️❄️",
+ "outro": "А ТЫ ЧТО ВЫБЕРЕШЬ?",
+ "music": "warm",
+ "location": "park",
+ "time": "day",
+ "highlight": [
+  "ЛЕТО",
+  "ЗИМА",
+  "НАВСЕГДА",
+  "МОРОЖЕНОЕ",
+  "САНКАХ",
+  "ЖАРКО",
+  "ХОЛОДНО",
+  "МЕНЯЕТСЯ",
+  "ВОЛШЕБНАЯ",
+  "ЗДОРОВО"
+ ],
+ "cast": {
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -2.8,
+    1.2
+   ],
+   "label": {
+    "text": "ЛЕТО ☀️",
+    "color": "#ffb347"
+   }
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    2.8,
+    1.2
+   ],
+   "label": {
+    "text": "ЗИМА ❄️",
+    "color": "#8fd8ff"
+   }
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    2.2,
+    2.0,
+    2.2
+   ],
+   "color": "#ffffff",
+   "pos": [
+    5.4,
+    1.0,
+    0.0
+   ],
+   "from": 3,
+   "to": 5,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.6,
+    1.5,
+    1.6
+   ],
+   "color": "#ffffff",
+   "pos": [
+    5.4,
+    2.75,
+    0.0
+   ],
+   "from": 3,
+   "to": 5,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.1,
+    1.05,
+    1.1
+   ],
+   "color": "#ffffff",
+   "pos": [
+    5.4,
+    4.03,
+    0.0
+   ],
+   "from": 3,
+   "to": 5,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.18,
+    0.18,
+    0.7
+   ],
+   "color": "#ff8a1a",
+   "pos": [
+    5.4,
+    4.0,
+    0.85
+   ],
+   "from": 3,
+   "to": 5,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.16,
+    0.16,
+    0.05
+   ],
+   "color": "#222222",
+   "pos": [
+    5.15,
+    4.22,
+    0.56
+   ],
+   "from": 3,
+   "to": 5,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.16,
+    0.16,
+    0.05
+   ],
+   "color": "#222222",
+   "pos": [
+    5.65,
+    4.22,
+    0.56
+   ],
+   "from": 3,
+   "to": 5,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    0.6,
+    0.35
+   ],
+   "color": "#ffb3d1",
+   "holder": "liza",
+   "from": 2,
+   "to": 2
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.4,
+    0.25,
+    0.7
+   ],
+   "color": "#c0392b",
+   "holder": "artem",
+   "from": 3,
+   "to": 3
+  }
+ ],
+ "lines": [
+  {
+   "text": "Выбор такой: вечное лето или вечная зима. Навсегда!",
+   "emotion": "mystery",
+   "cam": "wide:liza,artem",
+   "whoosh": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "think"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "think"
+    }
+   }
+  },
+  {
+   "text": "Лиза выбрала лето. Артём выбрал зиму.",
+   "emotion": "calm",
+   "cam": "wide:liza,artem",
+   "chime": true,
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Первый месяц Лиза купалась, загорала и ела мороженое.",
+   "emotion": "excited",
+   "cam": "medium:liza",
+   "tint": "sepia",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "give"
+    },
+    "artem": {
+     "hide": true
+    }
+   }
+  },
+  {
+   "text": "Целый месяц Артём катался на санках и лепил снеговиков.",
+   "emotion": "excited",
+   "cam": "wide:artem",
+   "tint": "freeze",
+   "acts": {
+    "liza": {
+     "hide": true
+    },
+    "artem": {
+     "show": true,
+     "pos": [
+      2.4,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "carry"
+    }
+   }
+  },
+  {
+   "text": "Жарко стало Лизе. И скучно: ни одной снежинки.",
+   "emotion": "sad",
+   "cam": "close:liza",
+   "tint": "sepia",
+   "acts": {
+    "artem": {
+     "hide": true
+    },
+    "liza": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Холодно Артёму. Нос красный, а лета всё нет.",
+   "emotion": "sad",
+   "cam": "medium:artem",
+   "tint": "freeze",
+   "acts": {
+    "liza": {
+     "hide": true
+    },
+    "artem": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "cry",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Вместе они поняли: интереснее всего, когда всё меняется.",
+   "emotion": "calm",
+   "cam": "two:liza:artem",
+   "acts": {
+    "liza": {
+     "show": true,
+     "pos": [
+      -1.4,
+      1.4
+     ],
+     "faceTo": "artem",
+     "face": "think",
+     "pose": "idle"
+    },
+    "artem": {
+     "show": true,
+     "pos": [
+      1.4,
+      1.4
+     ],
+     "faceTo": "liza",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Ведь без зимы лето не такое радостное. А без лета зима не такая волшебная.",
+   "emotion": "warm",
+   "cam": "wide:liza,artem",
+   "acts": {
+    "liza": {
+     "faceTo": "cam",
+     "face": "smile"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Зд+орово, что у нас есть и лето, и зима!",
+   "emotion": "excited",
+   "cam": "wide:liza,artem",
+   "chime": true,
+   "acts": {
+    "liza": {
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "artem": {
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Вечное лето или вечная зима? Что выберешь ты? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:liza,artem",
+   "acts": {
+    "liza": {
+     "pose": "wave"
+    },
+    "artem": {
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}
