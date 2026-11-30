@@ -1,0 +1,391 @@
+{
+ "title": "Поменялись числами",
+ "format": "series",
+ "hook": "ОНИ ПОМЕНЯЛИСЬ ЧИСЛАМИ 😱",
+ "outro": "А ТЫ БЫ ПОМЕНЯЛСЯ?",
+ "music": "mystery",
+ "location": "home",
+ "time": "day",
+ "highlight": [
+  "ЧЕТЫРЕСТА",
+  "ТВОЁ",
+  "МОЛОДЕЦ",
+  "МЯЧ",
+  "ГОРЬКО",
+  "ЧИСЛО",
+  "СУМКИ",
+  "ОБОИМ",
+  "ВЫРОСЛИ",
+  "ДЕЛАЕШЬ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    0,
+    -1.6
+   ],
+   "label": {
+    "text": "400",
+    "heart": true,
+    "color": "#7dff8a"
+   }
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    2.8,
+    -1.2
+   ],
+   "hidden": true,
+   "label": {
+    "text": "6 600",
+    "heart": true,
+    "color": "#7dff8a"
+   }
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    3.4,
+    1.6
+   ],
+   "hidden": true,
+   "label": {
+    "text": "999 999 999",
+    "heart": true,
+    "color": "#ffe14a"
+   }
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    -2.4,
+    1.8
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    -3.4,
+    2.4
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "granny": {
+   "preset": "granny",
+   "pos": [
+    0,
+    1.2
+   ],
+   "hidden": true,
+   "label": {
+    "text": "50 000",
+    "heart": true,
+    "color": "#ffe14a"
+   }
+  }
+ },
+ "props": [
+  {
+   "shape": "ball",
+   "holder": "kid",
+   "from": 3,
+   "to": 3
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.8,
+    0.5
+   ],
+   "color": "#a0702a",
+   "holder": "timur",
+   "from": 6,
+   "to": 6
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.8,
+    0.5
+   ],
+   "color": "#3a7ad0",
+   "holder": "max",
+   "from": 6,
+   "to": 6
+  }
+ ],
+ "lines": [
+  {
+   "text": "Утром я проснулся, а над моей головой — четыреста!",
+   "emotion": "surprise",
+   "cam": "medium:timur",
+   "flash": true,
+   "boom": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    }
+   }
+  },
+  {
+   "text": "Следом прибежал Макс: у меня твоё число! Шесть тысяч шестьсот!",
+   "emotion": "excited",
+   "cam": "two:max:timur",
+   "acts": {
+    "max": {
+     "show": true,
+     "faceTo": "timur",
+     "face": "shock",
+     "pose": "point"
+    },
+    "timur": {
+     "faceTo": "max",
+     "face": "shock",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Целый день все вокруг хвалили Макса: какой добрый, какой молодец!",
+   "emotion": "excited",
+   "cam": "wide:artem,max,liza",
+   "location": "school",
+   "acts": {
+    "max": {
+     "pos": [
+      0.4,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "shrug"
+    },
+    "liza": {
+     "show": true,
+     "faceTo": "max",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "artem": {
+     "show": true,
+     "faceTo": "max",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "timur": {
+     "pos": [
+      -7,
+      3
+     ],
+     "faceTo": "max",
+     "face": "sad",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Даже малыш не доверил мне свой мяч.",
+   "emotion": "sad",
+   "cam": "two:timur:kid",
+   "acts": {
+    "liza": {
+     "hide": true
+    },
+    "artem": {
+     "hide": true
+    },
+    "max": {
+     "hide": true
+    },
+    "kid": {
+     "show": true,
+     "pos": [
+      -0.4,
+      2.8
+     ],
+     "faceTo": [
+      -6,
+      6
+     ],
+     "face": "angry",
+     "pose": "carry"
+    },
+    "timur": {
+     "faceTo": "kid",
+     "face": "sad",
+     "pose": "give",
+     "pos": [
+      2,
+      2.2
+     ]
+    }
+   }
+  },
+  {
+   "text": "Горько мне было. Ведь я остался таким же!",
+   "emotion": "sad",
+   "cam": "close:timur",
+   "acts": {
+    "kid": {
+     "hide": true
+    },
+    "timur": {
+     "faceTo": "cam",
+     "face": "cry",
+     "pose": "sad"
+    }
+   }
+  },
+  {
+   "text": "Максу тоже было не по себе: хвалят не его, а число.",
+   "emotion": "mystery",
+   "cam": "medium:max",
+   "acts": {
+    "timur": {
+     "hide": true
+    },
+    "max": {
+     "show": true,
+     "pos": [
+      0.4,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Вечером мы вместе помогли тёте Зине донести тяжёлые сумки.",
+   "emotion": "warm",
+   "cam": "wide:timur,granny,max",
+   "location": "park",
+   "time": "evening",
+   "acts": {
+    "granny": {
+     "show": true,
+     "pos": [
+      0,
+      2.4
+     ],
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    },
+    "timur": {
+     "show": true,
+     "pos": [
+      -2.8,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "carry"
+    },
+    "max": {
+     "pos": [
+      2.8,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "carry"
+    }
+   }
+  },
+  {
+   "text": "Тётя Зина на числа не смотрела. Она сказала: спасибо обоим.",
+   "emotion": "warm",
+   "cam": "close:granny",
+   "pitch": 1,
+   "acts": {
+    "granny": {
+     "faceTo": "cam",
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "text": "Утром числа вернулись на место. И у обоих чуть-чуть выросли!",
+   "emotion": "surprise",
+   "cam": "wide:timur,max",
+   "time": "day",
+   "flash": true,
+   "chime": true,
+   "acts": {
+    "granny": {
+     "hide": true
+    },
+    "timur": {
+     "pos": [
+      -1.6,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "label": {
+      "from": 6600,
+      "to": 6650,
+      "heart": true,
+      "color": "#7dff8a",
+      "dur": 1.6,
+      "delay": 0.9
+     }
+    },
+    "max": {
+     "pos": [
+      1.8,
+      1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "label": {
+      "from": 400,
+      "to": 450,
+      "heart": true,
+      "color": "#7dff8a",
+      "dur": 1.6,
+      "delay": 0.9
+     }
+    }
+   }
+  },
+  {
+   "text": "Понял я: важно не число над головой, а то, что ты делаешь.",
+   "emotion": "calm",
+   "cam": "close:timur",
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Стал бы ты меняться числами с другом? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:timur,max",
+   "acts": {
+    "timur": {
+     "pose": "wave"
+    },
+    "max": {
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}
