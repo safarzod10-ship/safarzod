@@ -1,0 +1,487 @@
+{
+ "title": "Один или десять",
+ "format": "choice",
+ "hook": "ОДИН ОГРОМНЫЙ ИЛИ ДЕСЯТЬ МАЛЕНЬКИХ? 🎁",
+ "outro": "А ТЫ ЧТО ВЫБЕРЕШЬ?",
+ "music": "warm",
+ "location": "park",
+ "time": "day",
+ "highlight": [
+  "ОГРОМНЫЙ",
+  "ДЕСЯТЬ",
+  "ПРИСТАВКА",
+  "РАЗДАЛ",
+  "СКУЧНО",
+  "СПАСИБО",
+  "ХВАТАЕТ",
+  "ВМЕСТЕ",
+  "ВДВОЕ"
+ ],
+ "cast": {
+  "max": {
+   "preset": "max",
+   "pos": [
+    -2.8,
+    1.2
+   ],
+   "label": {
+    "text": "ОГРОМНЫЙ",
+    "color": "#ffd84a"
+   }
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    2.8,
+    1.2
+   ],
+   "label": {
+    "text": "10 МАЛЕНЬКИХ",
+    "color": "#7dff8a"
+   }
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    6,
+    2.2
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "granny": {
+   "preset": "granny",
+   "pos": [
+    8.6,
+    1
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    0,
+    3
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -5,
+    2.6
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "gift",
+   "size": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "color": "#e0303a",
+   "pos": [
+    -6,
+    1.5,
+    0
+   ],
+   "from": 1,
+   "to": 2,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.6,
+    0.4,
+    1.0
+   ],
+   "color": "#222222",
+   "holder": "max",
+   "from": 2,
+   "to": 2
+  },
+  {
+   "shape": "gift",
+   "size": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "holder": "artem",
+   "from": 1,
+   "to": 3
+  },
+  {
+   "shape": "gift",
+   "size": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "color": "#3a7ad0",
+   "holder": "kid",
+   "from": 3,
+   "to": 3
+  },
+  {
+   "shape": "gift",
+   "size": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "color": "#37b34a",
+   "holder": "granny",
+   "from": 3,
+   "to": 3
+  },
+  {
+   "shape": "gift",
+   "size": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "color": "#ff9f1a",
+   "holder": "timur",
+   "from": 3,
+   "to": 3
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.6,
+    0.4,
+    1.0
+   ],
+   "color": "#222222",
+   "holder": "max",
+   "from": 4,
+   "to": 4
+  }
+ ],
+ "lines": [
+  {
+   "text": "Выбор такой: один огромный подарок себе или десять маленьких, чтобы раздать.",
+   "emotion": "mystery",
+   "cam": "wide:max,artem",
+   "whoosh": true,
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "think"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "think"
+    }
+   }
+  },
+  {
+   "text": "Огромный выбрал Макс. А Артём взял десять маленьких.",
+   "emotion": "calm",
+   "cam": "wide:max,artem",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Новая игровая приставка оказалась внутри у Макса!",
+   "emotion": "excited",
+   "cam": "medium:max",
+   "chime": true,
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Раздал Артём подарки: малышу, бабушке, другу и всем вокруг.",
+   "emotion": "warm",
+   "cam": "wide:artem,kid,granny,timur",
+   "acts": {
+    "max": {
+     "hide": true
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "kid": {
+     "show": true,
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "give",
+     "pos": [
+      5.4,
+      2
+     ]
+    },
+    "granny": {
+     "show": true,
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "give",
+     "pos": [
+      7.8,
+      0.6
+     ]
+    },
+    "timur": {
+     "show": true,
+     "pos": [
+      0.2,
+      1.6
+     ],
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "give"
+    }
+   }
+  },
+  {
+   "text": "Вечером Макс играл в приставку один. Час, два... Стало скучно.",
+   "emotion": "sad",
+   "cam": "medium:max",
+   "location": "home",
+   "time": "evening",
+   "acts": {
+    "artem": {
+     "hide": true
+    },
+    "kid": {
+     "hide": true
+    },
+    "granny": {
+     "hide": true
+    },
+    "timur": {
+     "hide": true
+    },
+    "max": {
+     "show": true,
+     "pos": [
+      -8,
+      -10.9
+     ],
+     "faceTo": [
+      -8,
+      10
+     ],
+     "pose": "sit",
+     "face": "sad",
+     "label": null
+    }
+   }
+  },
+  {
+   "text": "Тем временем к Артёму все подходили и говорили спасибо.",
+   "emotion": "warm",
+   "cam": "wide",
+   "location": "park",
+   "time": "day",
+   "acts": {
+    "max": {
+     "hide": true
+    },
+    "artem": {
+     "show": true,
+     "pos": [
+      0,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "label": null
+    },
+    "kid": {
+     "show": true,
+     "pos": [
+      3,
+      2
+     ],
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "granny": {
+     "show": true,
+     "pos": [
+      -3,
+      1.6
+     ],
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "timur": {
+     "show": true,
+     "pos": [
+      5.6,
+      1
+     ],
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "liza": {
+     "show": true,
+     "pos": [
+      -5.8,
+      2.2
+     ],
+     "faceTo": "artem",
+     "face": "joy",
+     "pose": "wave"
+    }
+   }
+  },
+  {
+   "text": "Только тогда Макс понял, чего ему не хватает.",
+   "emotion": "mystery",
+   "cam": "close:max",
+   "location": "home",
+   "time": "evening",
+   "acts": {
+    "artem": {
+     "hide": true
+    },
+    "kid": {
+     "hide": true
+    },
+    "granny": {
+     "hide": true
+    },
+    "timur": {
+     "hide": true
+    },
+    "liza": {
+     "hide": true
+    },
+    "max": {
+     "show": true,
+     "pos": [
+      0,
+      -2
+     ],
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Вечером он позвал всех в гости играть вместе.",
+   "emotion": "warm",
+   "cam": "wide",
+   "chime": true,
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer",
+     "pos": [
+      0,
+      -1.6
+     ]
+    },
+    "artem": {
+     "show": true,
+     "pos": [
+      2.4,
+      -1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "timur": {
+     "show": true,
+     "pos": [
+      -4.4,
+      -1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "liza": {
+     "show": true,
+     "pos": [
+      4.8,
+      -1.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "wave"
+    },
+    "kid": {
+     "show": true,
+     "pos": [
+      -2.1,
+      -1
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Оказалось, радость, которой делишься, становится вдвое больше.",
+   "emotion": "warm",
+   "cam": "close:max",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Огромный себе или маленькие для всех? Что выберешь ты? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "max": {
+     "pose": "wave"
+    },
+    "artem": {
+     "pose": "wave"
+    },
+    "timur": {
+     "pose": "cheer"
+    },
+    "liza": {
+     "pose": "cheer"
+    },
+    "kid": {
+     "pose": "cheer"
+    }
+   }
+  }
+ ]
+}
