@@ -69,6 +69,13 @@ for i in todo:
         k0 = 0
         while k0 < len(words) and "".join(norm(words[k0].word)) in ("итак", "так", ""):
             k0 += 1
+        # a leftover tail of the lead word ("...ак", heard as "Пак"/"как") may precede the real first word:
+        # if the target's first word shows up within the next two words, start there
+        want0 = (norm(line["text"]) or [""])[0]
+        if len(want0) >= 3:
+            for j in range(k0, min(k0 + 3, len(words))):
+                if "".join(norm(words[j].word)).startswith(want0[:3]):
+                    k0 = j; break
         cut_t = max(0.0, words[k0].start - 0.08) if 0 < k0 < len(words) else 0.0
         heard = " ".join(w.word.strip() for w in words[k0:]).strip()
         # letter-level match (robust to Whisper merging/splitting words and vowel spelling) +

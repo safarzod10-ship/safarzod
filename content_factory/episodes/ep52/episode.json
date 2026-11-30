@@ -1,0 +1,441 @@
+{
+ "title": "Новогодний календарь",
+ "format": "detective",
+ "hook": "КТО СЪЕЛ КОНФЕТЫ? 🍫",
+ "outro": "ПОНЯЛ, КТО ЭТО?",
+ "music": "mystery",
+ "location": "home",
+ "time": "day",
+ "highlight": [
+  "КАЛЕНДАРЕ",
+  "ПУСТО",
+  "ГАРАЖЕ",
+  "АЛЛЕРГИЯ",
+  "ВЫСОКО",
+  "ШОКОЛАД",
+  "ПЯТЬ",
+  "УСАХ",
+  "ЗАПИСКИ",
+  "СЮРПРИЗ"
+ ],
+ "cast": {
+  "mom": {
+   "preset": "mom",
+   "pos": [
+    7.2,
+    1.2
+   ],
+   "label": null
+  },
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    -4.4,
+    -2.6
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    -1,
+    -2.8
+   ],
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    2.4,
+    -2.4
+   ],
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    2.2,
+    2.0,
+    2.2
+   ],
+   "color": "#ffffff",
+   "pos": [
+    0,
+    1.0,
+    0.2
+   ],
+   "from": 9,
+   "to": 10,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.6,
+    1.5,
+    1.6
+   ],
+   "color": "#ffffff",
+   "pos": [
+    0,
+    2.75,
+    0.2
+   ],
+   "from": 9,
+   "to": 10,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.1,
+    1.05,
+    1.1
+   ],
+   "color": "#ffffff",
+   "pos": [
+    0,
+    4.03,
+    0.2
+   ],
+   "from": 9,
+   "to": 10,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.18,
+    0.18,
+    0.7
+   ],
+   "color": "#ff8a1a",
+   "pos": [
+    0,
+    4.0,
+    1.05
+   ],
+   "from": 9,
+   "to": 10,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.16,
+    0.16,
+    0.05
+   ],
+   "color": "#222222",
+   "pos": [
+    -0.25,
+    4.22,
+    0.76
+   ],
+   "from": 9,
+   "to": 10,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.16,
+    0.16,
+    0.05
+   ],
+   "color": "#222222",
+   "pos": [
+    0.25,
+    4.22,
+    0.76
+   ],
+   "from": 9,
+   "to": 10,
+   "location": "park"
+  },
+  {
+   "shape": "box",
+   "size": [
+    3.0,
+    2.4,
+    0.15
+   ],
+   "color": "#d0202a",
+   "pos": [
+    3.2,
+    3.6,
+    -12.2
+   ],
+   "from": 0,
+   "to": 8,
+   "location": "home"
+  },
+  {
+   "shape": "letter",
+   "size": [
+    1.0,
+    0.8,
+    0.05
+   ],
+   "color": "#fff6d0",
+   "holder": "dad",
+   "from": 8,
+   "to": 8
+  }
+ ],
+ "lines": [
+  {
+   "text": "Утром мама ахнула: в новогоднем календаре пять окошек уже открыты!",
+   "emotion": "mystery",
+   "cam": "wide",
+   "boom": true,
+   "acts": {
+    "mom": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock"
+    },
+    "dad": {
+     "faceTo": "cam",
+     "face": "neutral"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "neutral"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "neutral"
+    }
+   }
+  },
+  {
+   "text": "Пусто! Все конфеты пропали.",
+   "emotion": "surprise",
+   "cam": "close:mom",
+   "whoosh": true,
+   "acts": {
+    "mom": {
+     "faceTo": "cam",
+     "face": "angry",
+     "pose": "point"
+    }
+   }
+  },
+  {
+   "text": "Первым папа: я весь вечер чинил машину в гараже.",
+   "emotion": "calm",
+   "cam": "close:dad",
+   "acts": {
+    "mom": {
+     "pose": "idle"
+    },
+    "dad": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "shrug",
+     "label": {
+      "text": "ПАПА",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Следом Лиза: мне шоколад нельзя, у меня аллергия!",
+   "emotion": "calm",
+   "cam": "close:liza",
+   "acts": {
+    "dad": {
+     "pose": "idle"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "neutral",
+     "pose": "shrug",
+     "label": {
+      "text": "ЛИЗА",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Третьим малыш Даня: я бы не достал, календарь висит высоко!",
+   "emotion": "calm",
+   "cam": "close:kid",
+   "acts": {
+    "liza": {
+     "pose": "idle"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "shrug",
+     "label": {
+      "text": "ДАНЯ",
+      "color": "#ffe14a"
+     }
+    }
+   }
+  },
+  {
+   "text": "Видишь? У кого-то на лице остался шоколад.",
+   "emotion": "mystery",
+   "cam": "wide:dad,liza,kid",
+   "whoosh": true,
+   "acts": {
+    "kid": {
+     "pose": "idle"
+    },
+    "dad": {
+     "face": "smug"
+    },
+    "mom": {
+     "face": "think",
+     "pose": "think"
+    }
+   }
+  },
+  {
+   "text": "Кто же съел конфеты? Подумай пять секунд.",
+   "emotion": "excited",
+   "cam": "wide:dad,liza,kid",
+   "gap": 3.2,
+   "acts": {
+    "mom": {
+     "pose": "idle"
+    },
+    "dad": {
+     "faceTo": "cam",
+     "label": {
+      "text": "1",
+      "color": "#ffffff",
+      "pop": true
+     }
+    },
+    "liza": {
+     "faceTo": "cam",
+     "label": {
+      "text": "2",
+      "color": "#ffffff",
+      "pop": true
+     }
+    },
+    "kid": {
+     "faceTo": "cam",
+     "label": {
+      "text": "3",
+      "color": "#ffffff",
+      "pop": true
+     }
+    }
+   }
+  },
+  {
+   "text": "Правильно! Это папа. У него на усах шоколад!",
+   "emotion": "surprise",
+   "cam": "close:dad",
+   "flash": true,
+   "boom": true,
+   "shake": true,
+   "acts": {
+    "dad": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "shock",
+     "label": {
+      "text": "ЭТО ОН! 🍫",
+      "color": "#7dff8a",
+      "pop": true
+     }
+    }
+   }
+  },
+  {
+   "text": "Папа признался: конфеты я съел. Но взамен положил записки.",
+   "emotion": "warm",
+   "cam": "medium:dad",
+   "acts": {
+    "dad": {
+     "faceTo": "cam",
+     "face": "smile",
+     "pose": "give",
+     "label": null
+    },
+    "liza": {
+     "label": null
+    },
+    "kid": {
+     "label": null
+    }
+   }
+  },
+  {
+   "text": "Каждое окошко теперь — новый сюрприз: каток, горка, кино и снеговик!",
+   "emotion": "excited",
+   "cam": "wide:mom,dad,liza,kid",
+   "location": "park",
+   "chime": true,
+   "acts": {
+    "mom": {
+     "pos": [
+      -5.4,
+      0.8
+     ],
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "cheer"
+    },
+    "dad": {
+     "pos": [
+      -2.8,
+      0.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "liza": {
+     "pos": [
+      2.8,
+      0.6
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "kid": {
+     "pos": [
+      4.8,
+      1.2
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Сразу понял, кто съел конфеты? Пиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide:mom,dad,liza,kid",
+   "acts": {
+    "mom": {
+     "pose": "wave"
+    },
+    "dad": {
+     "pose": "wave"
+    },
+    "liza": {
+     "pose": "wave"
+    },
+    "kid": {
+     "pose": "cheer"
+    }
+   }
+  }
+ ]
+}
