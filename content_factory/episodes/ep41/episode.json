@@ -1,0 +1,644 @@
+{
+ "title": "Ёлка до потолка",
+ "format": "comedy",
+ "hook": "ЁЛКА НЕ ПОМЕСТИЛАСЬ 😂",
+ "outro": "А КТО НАРЯЖАЕТ У ВАС?",
+ "music": "happy",
+ "location": "home",
+ "time": "day",
+ "highlight": [
+  "ЁЛКУ",
+  "ЛУЧШУЮ",
+  "ПОТОЛКА",
+  "ВЕТКИ",
+  "ПЛЕЧИ",
+  "ЗВЕЗДОЙ",
+  "ГРОХОТОМ",
+  "МИШУРЕ",
+  "СЛЁЗ",
+  "СТУЛ"
+ ],
+ "cast": {
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    1,
+    -1.8
+   ],
+   "label": null
+  },
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    4.4,
+    -1.2
+   ],
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    7,
+    -1.4
+   ],
+   "label": null
+  },
+  "kid": {
+   "preset": "kid",
+   "pos": [
+    2.6,
+    0.4
+   ],
+   "label": null
+  },
+  "mom": {
+   "preset": "mom",
+   "pos": [
+    9,
+    2
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "color": "#7a4a26",
+   "pos": [
+    -6.5,
+    0.6,
+    -9
+   ],
+   "from": 1,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    6.4,
+    2.8,
+    6.4
+   ],
+   "color": "#2f8a3a",
+   "pos": [
+    -6.5,
+    2.6,
+    -9
+   ],
+   "from": 1,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    5.2,
+    2.8,
+    5.2
+   ],
+   "color": "#3a9a44",
+   "pos": [
+    -6.5,
+    5.4,
+    -9
+   ],
+   "from": 1,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    4.0,
+    2.8,
+    4.0
+   ],
+   "color": "#2f8a3a",
+   "pos": [
+    -6.5,
+    8.2,
+    -9
+   ],
+   "from": 1,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.8,
+    2.8,
+    2.8
+   ],
+   "color": "#3a9a44",
+   "pos": [
+    -6.5,
+    11.0,
+    -9
+   ],
+   "from": 1,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.6,
+    2.2,
+    1.6
+   ],
+   "color": "#2f8a3a",
+   "pos": [
+    -6.5,
+    13.4,
+    -9
+   ],
+   "from": 1,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": "#ff3b3b",
+   "pos": [
+    -9.8,
+    2.4,
+    -7.5
+   ],
+   "from": 2,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": "#ffd23f",
+   "pos": [
+    -3.2,
+    3.0,
+    -8.5
+   ],
+   "from": 2,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": "#3ab0ff",
+   "pos": [
+    -6.5,
+    2.0,
+    -5.7
+   ],
+   "from": 2,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": "#ff7ab6",
+   "pos": [
+    -4.5,
+    3.6,
+    -6.3
+   ],
+   "from": 2,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": "#b07aff",
+   "pos": [
+    -8.7,
+    4.8,
+    -6.8
+   ],
+   "from": 2,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "color": "#ff9f1a",
+   "pos": [
+    -5.3,
+    5.6,
+    -6.3
+   ],
+   "from": 2,
+   "to": 10,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.8,
+    0.8,
+    0.3
+   ],
+   "color": "#ffe14a",
+   "holder": "kid",
+   "from": 3,
+   "to": 5
+  },
+  {
+   "shape": "box",
+   "size": [
+    1.2,
+    1.2,
+    0.3
+   ],
+   "color": "#ffe14a",
+   "pos": [
+    -6.5,
+    15.2,
+    -9
+   ],
+   "from": 8,
+   "to": 10,
+   "location": "home"
+  }
+ ],
+ "lines": [
+  {
+   "text": "Папа сказал: в этом году ёлку выберу я сам. Самую лучшую!",
+   "emotion": "excited",
+   "cam": "medium:dad",
+   "acts": {
+    "dad": {
+     "faceTo": "cam",
+     "face": "smug",
+     "pose": "point"
+    }
+   }
+  },
+  {
+   "text": "Вечером он внёс в дом ёлку. Огромную, до самого потолка!",
+   "emotion": "surprise",
+   "cam": "wide",
+   "boom": true,
+   "acts": {
+    "dad": {
+     "pos": [
+      -2.2,
+      -4.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "timur": {
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "face": "shock",
+     "pose": "shock"
+    },
+    "liza": {
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "face": "shock"
+    },
+    "kid": {
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Игрушки мы повесили только на нижние ветки. До верхних не достать!",
+   "emotion": "excited",
+   "cam": "wide",
+   "acts": {
+    "dad": {
+     "pose": "idle",
+     "face": "smile"
+    },
+    "timur": {
+     "pos": [
+      -3.4,
+      -5.2
+     ],
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "pose": "give",
+     "face": "smile"
+    },
+    "liza": {
+     "pos": [
+      -8.6,
+      -4.8
+     ],
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "pose": "give",
+     "face": "smile"
+    },
+    "kid": {
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "shrug"
+    }
+   }
+  },
+  {
+   "text": "Тогда папа посадил Даню себе на плечи.",
+   "emotion": "calm",
+   "cam": "wide:dad,kid",
+   "acts": {
+    "dad": {
+     "pos": [
+      -4.2,
+      -4
+     ],
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "pose": "idle",
+     "face": "smile"
+    },
+    "kid": {
+     "pos": [
+      -4.2,
+      -3.9
+     ],
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "pose": "fly",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Выше! Ещё выше! кричал Даня со звездой в руках.",
+   "emotion": "excited",
+   "cam": "low:kid",
+   "acts": {
+    "kid": {
+     "pose": "fly",
+     "face": "joy",
+     "faceTo": "cam"
+    },
+    "dad": {
+     "pose": "shock",
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Папа потянулся... и с грохотом упал вместе с Даней в коробку с мишурой.",
+   "emotion": "surprise",
+   "cam": "wide",
+   "boom": true,
+   "shake": true,
+   "flash": true,
+   "acts": {
+    "dad": {
+     "pos": [
+      -3,
+      -3
+     ],
+     "faceTo": "cam",
+     "pose": "sit",
+     "face": "shock"
+    },
+    "kid": {
+     "pos": [
+      -1.6,
+      -2.6
+     ],
+     "faceTo": "cam",
+     "pose": "sit",
+     "face": "shock"
+    },
+    "timur": {
+     "faceTo": "dad",
+     "pose": "shock",
+     "face": "shock"
+    },
+    "liza": {
+     "faceTo": "dad",
+     "pose": "shock",
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Оба вылезли все в мишуре. Как две живые ёлки!",
+   "emotion": "excited",
+   "cam": "wide:dad,kid",
+   "acts": {
+    "dad": {
+     "pose": "shrug",
+     "face": "laugh",
+     "label": {
+      "text": "ЁЛКА №2",
+      "color": "#7dff8a",
+      "pop": true,
+      "delay": 1.6
+     }
+    },
+    "kid": {
+     "pose": "cheer",
+     "face": "laugh",
+     "label": {
+      "text": "ЁЛКА №3",
+      "color": "#7dff8a",
+      "pop": true,
+      "delay": 1.9
+     }
+    }
+   }
+  },
+  {
+   "text": "Мама с Лизой смеялись до слёз.",
+   "emotion": "excited",
+   "cam": "two:mom:liza",
+   "acts": {
+    "mom": {
+     "show": true,
+     "pos": [
+      3,
+      -1.4
+     ],
+     "faceTo": "cam",
+     "pose": "laugh",
+     "face": "laugh"
+    },
+    "liza": {
+     "pos": [
+      0.4,
+      -1.8
+     ],
+     "faceTo": "mom",
+     "pose": "laugh",
+     "face": "laugh"
+    }
+   }
+  },
+  {
+   "text": "Звезду в итоге повесила мама. Просто встав на стул.",
+   "emotion": "warm",
+   "cam": "wide",
+   "chime": true,
+   "acts": {
+    "dad": {
+     "label": null,
+     "pose": "facepalm",
+     "face": "smile"
+    },
+    "kid": {
+     "label": null,
+     "pose": "idle",
+     "face": "joy"
+    },
+    "mom": {
+     "pos": [
+      -4.4,
+      -6
+     ],
+     "faceTo": [
+      -6.5,
+      -9
+     ],
+     "pose": "cheer",
+     "face": "smug"
+    },
+    "liza": {
+     "face": "joy",
+     "pose": "idle"
+    },
+    "timur": {
+     "face": "joy",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Лучшая ёлка в нашей жизни!",
+   "emotion": "warm",
+   "cam": "wide",
+   "time": "night",
+   "chime": true,
+   "acts": {
+    "dad": {
+     "pos": [
+      -1,
+      -1
+     ],
+     "faceTo": "cam",
+     "pose": "cheer",
+     "face": "joy"
+    },
+    "mom": {
+     "pos": [
+      1.6,
+      -1
+     ],
+     "faceTo": "cam",
+     "pose": "cheer",
+     "face": "joy"
+    },
+    "kid": {
+     "pos": [
+      3.8,
+      -0.6
+     ],
+     "faceTo": "cam",
+     "pose": "cheer",
+     "face": "joy"
+    },
+    "liza": {
+     "pos": [
+      -3.4,
+      -0.6
+     ],
+     "faceTo": "cam",
+     "pose": "wave",
+     "face": "joy"
+    },
+    "timur": {
+     "pos": [
+      6,
+      -0.8
+     ],
+     "faceTo": "cam",
+     "pose": "wave",
+     "face": "joy"
+    }
+   }
+  },
+  {
+   "text": "Кто у вас наряжает ёлку? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "dad": {
+     "pose": "wave"
+    },
+    "mom": {
+     "pose": "wave"
+    },
+    "kid": {
+     "pose": "cheer"
+    },
+    "liza": {
+     "pose": "cheer"
+    },
+    "timur": {
+     "pose": "cheer"
+    }
+   }
+  }
+ ]
+}
