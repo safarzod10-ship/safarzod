@@ -1,0 +1,464 @@
+{
+ "title": "Без гравитации",
+ "format": "what-if",
+ "hook": "ГРАВИТАЦИЯ ПРОПАЛА 🚀",
+ "outro": "А ТЫ ХОТЕЛ БЫ ЛЕТАТЬ?",
+ "music": "mystery",
+ "location": "home",
+ "time": "day",
+ "labels": false,
+ "highlight": [
+  "ГРАВИТАЦИЯ",
+  "ПОТОЛКУ",
+  "ШАРИКАМИ",
+  "КОФЕ",
+  "ЛЕТАЛИ",
+  "САЛЬТО",
+  "ВЕРНУТЬСЯ",
+  "СКАМЕЙКОЙ",
+  "ОБНЯТЬ",
+  "ВЕРНУЛАСЬ",
+  "ЗЕМЛЕ"
+ ],
+ "cast": {
+  "timur": {
+   "preset": "timur",
+   "pos": [
+    -1.6,
+    -1.6
+   ],
+   "label": null
+  },
+  "dad": {
+   "preset": "dad",
+   "pos": [
+    1.6,
+    -1.6
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "max": {
+   "preset": "max",
+   "pos": [
+    2.4,
+    1.6
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "liza": {
+   "preset": "liza",
+   "pos": [
+    5.2,
+    1.2
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "artem": {
+   "preset": "artem",
+   "pos": [
+    -4.6,
+    1.8
+   ],
+   "hidden": true,
+   "label": null
+  },
+  "granny": {
+   "preset": "granny",
+   "pos": [
+    1.6,
+    1.2
+   ],
+   "hidden": true,
+   "label": null
+  }
+ },
+ "props": [
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": "#f2e2b0",
+   "pos": [
+    1.2,
+    4.2,
+    -1
+   ],
+   "from": 2,
+   "to": 3,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": "#f2e2b0",
+   "pos": [
+    2.2,
+    5.1,
+    -0.4
+   ],
+   "from": 2,
+   "to": 3,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": "#f2e2b0",
+   "pos": [
+    0.4,
+    5.6,
+    -0.2
+   ],
+   "from": 2,
+   "to": 3,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": "#f2e2b0",
+   "pos": [
+    2.8,
+    4.4,
+    -1.4
+   ],
+   "from": 2,
+   "to": 3,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.35,
+    0.35,
+    0.35
+   ],
+   "color": "#f2e2b0",
+   "pos": [
+    1.6,
+    6.2,
+    -1.2
+   ],
+   "from": 2,
+   "to": 3,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.45,
+    0.55,
+    0.45
+   ],
+   "color": "#ffffff",
+   "pos": [
+    -1.6,
+    6.4,
+    -0.8
+   ],
+   "from": 3,
+   "to": 3,
+   "location": "home"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.6,
+    0.4,
+    0.9
+   ],
+   "color": "#8a5a2b",
+   "pos": [
+    1.6,
+    7.0,
+    2.6
+   ],
+   "from": 7,
+   "to": 7,
+   "location": "park"
+  }
+ ],
+ "lines": [
+  {
+   "text": "Представь: утром пропала гравитация. Совсем!",
+   "emotion": "mystery",
+   "cam": "medium:timur",
+   "whoosh": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "think",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Встал я с кровати и сразу улетел к потолку!",
+   "emotion": "surprise",
+   "cam": "medium:timur",
+   "boom": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Каша из тарелки плавала по кухне шариками.",
+   "emotion": "excited",
+   "cam": "wide",
+   "acts": {
+    "timur": {
+     "face": "laugh",
+     "pose": "fly"
+    },
+    "dad": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Папа пытался поймать свой кофе. Не получилось.",
+   "emotion": "excited",
+   "cam": "medium:dad",
+   "acts": {
+    "dad": {
+     "faceTo": [
+      -1.6,
+      -0.8
+     ],
+     "face": "angry",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Улица была ещё веселее: все летали!",
+   "emotion": "excited",
+   "cam": "wide",
+   "location": "park",
+   "chime": true,
+   "acts": {
+    "dad": {
+     "hide": true
+    },
+    "timur": {
+     "pos": [
+      -1.4,
+      1.4
+     ],
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "fly"
+    },
+    "max": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "fly"
+    },
+    "liza": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "fly"
+    },
+    "artem": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "joy",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Сальто Макс крутил прямо в воздухе. Целых три раза!",
+   "emotion": "excited",
+   "cam": "medium:max",
+   "acts": {
+    "max": {
+     "faceTo": "cam",
+     "face": "laugh",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Только вот вниз не мог спуститься никто.",
+   "emotion": "mystery",
+   "cam": "wide",
+   "acts": {
+    "timur": {
+     "face": "shock"
+    },
+    "max": {
+     "face": "shock"
+    },
+    "liza": {
+     "face": "sad"
+    },
+    "artem": {
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "text": "Бабушка вообще улетела вместе со скамейкой!",
+   "emotion": "surprise",
+   "cam": "medium:granny",
+   "shake": true,
+   "acts": {
+    "timur": {
+     "hide": true
+    },
+    "max": {
+     "hide": true
+    },
+    "liza": {
+     "hide": true
+    },
+    "artem": {
+     "hide": true
+    },
+    "granny": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Вечером все ужасно устали. Даже обнять друг друга было трудно.",
+   "emotion": "sad",
+   "cam": "wide",
+   "time": "evening",
+   "acts": {
+    "granny": {
+     "hide": true
+    },
+    "timur": {
+     "show": true,
+     "faceTo": "liza",
+     "face": "sad",
+     "pose": "fly"
+    },
+    "liza": {
+     "show": true,
+     "faceTo": "timur",
+     "face": "sad",
+     "pose": "fly"
+    },
+    "max": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "fly"
+    },
+    "artem": {
+     "show": true,
+     "faceTo": "cam",
+     "face": "sad",
+     "pose": "fly"
+    }
+   }
+  },
+  {
+   "text": "Ночью гравитация вернулась, и все мягко опустились на землю.",
+   "emotion": "surprise",
+   "cam": "wide",
+   "time": "night",
+   "flash": true,
+   "chime": true,
+   "meteors": true,
+   "acts": {
+    "timur": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "idle"
+    },
+    "liza": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "idle"
+    },
+    "max": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "idle"
+    },
+    "artem": {
+     "faceTo": "cam",
+     "face": "shock",
+     "pose": "idle"
+    }
+   }
+  },
+  {
+   "text": "Утром мы прыгали и радовались: как же здорово стоять на земле!",
+   "emotion": "warm",
+   "cam": "wide",
+   "time": "day",
+   "acts": {
+    "timur": {
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "liza": {
+     "face": "joy",
+     "pose": "cheer"
+    },
+    "max": {
+     "face": "laugh",
+     "pose": "cheer"
+    },
+    "artem": {
+     "face": "joy",
+     "pose": "cheer"
+    }
+   }
+  },
+  {
+   "text": "Смог бы ты прожить день без гравитации? Напиши в комментариях.",
+   "emotion": "outro",
+   "cam": "wide",
+   "acts": {
+    "timur": {
+     "pose": "wave"
+    },
+    "liza": {
+     "pose": "wave"
+    },
+    "max": {
+     "pose": "wave"
+    },
+    "artem": {
+     "pose": "wave"
+    }
+   }
+  }
+ ]
+}
